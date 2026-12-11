@@ -99,7 +99,7 @@ Limits come from `MIN_QUANTITY` / `MAX_QUANTITY` in `src/domain/validation.ts` (
 
 ### Existing code to build on
 - `IconButton` (with `circle`), `RowMenu`, `CollapsibleRow` (`leading` slot): LST-04. `AppIcon` (`drag-handle`, `add`, `remove`), tokens `--stepper-width`, `--stepper-circle`, `--border-width`, `--shadow-raised`, `--border-raised`: LST-02. `copy`, `MIN_QUANTITY`, `MAX_QUANTITY`: LST-07.
-- Add `vuedraggable` (4.x, the `next` tag, exact version) to `dependencies` (PLAN §4.1 allows it).
+- `vuedraggable` 4.1.0 is already in `dependencies` (added before this story; PLAN §4.1 allows it). Don't change `package.json`.
 
 ### As built in LST-04 (read before starting)
 - The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.

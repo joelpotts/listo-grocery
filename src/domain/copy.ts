@@ -26,6 +26,18 @@ export const copy = {
   back: 'Back',
   charCount: (count: number, max: number): string => `${count} / ${max}`,
   moreActionsFor: (name: string): string => `More actions for ${name}`,
+  reorderHandle: (name: string): string => `Reorder ${name}`,
+  dragHint: 'Press Space to pick up, then use the arrow keys to move it.',
+  dragPickedUp: (name: string): string =>
+    `Picked up ${name}. Use the arrow keys to move it, Space to drop, Escape to cancel.`,
+  dragPosition: (name: string, position: number, total: number): string =>
+    `${name}, position ${position} of ${total}.`,
+  dragDropped: (name: string, position: number, total: number): string =>
+    `Dropped ${name} at position ${position} of ${total}.`,
+  dragCancelled: (name: string, position: number, total: number): string =>
+    `Cancelled. ${name} is back at position ${position} of ${total}.`,
+  decreaseQuantity: (name: string): string => `Decrease quantity of ${name}`,
+  increaseQuantity: (name: string): string => `Increase quantity of ${name}`,
 
   // --- Library ---
   sectionMissing: 'This section no longer exists.',
