@@ -1,0 +1,47 @@
+/** Every user-facing string (PLAN §13.3). Add new strings at the end of your area. */
+export const copy = {
+  // --- Common ---
+  enterName: 'Enter a name.',
+  nameTooLong: 'Use 80 characters or fewer.',
+  noteTooLong: 'Use 200 characters or fewer.',
+  itemCount: (count: number): string => {
+    if (count === 0) {
+      return 'No items';
+    }
+    return count === 1 ? '1 item' : `${count} items`;
+  },
+  subsectionCount: (count: number): string =>
+    count === 1 ? '1 subsection' : `${count} subsections`,
+  contentsEmpty: 'Empty',
+  inCart: (count: number): string => `${count} in cart`,
+  pageNotFound: "This page doesn't exist.",
+  goToLists: 'Go to lists',
+  goToLibrary: 'Go to library',
+  deletedToast: (name: string): string => `Deleted ${name}`,
+
+  // --- Library ---
+  sectionMissing: 'This section no longer exists.',
+  duplicateSection: (name: string): string => `There is already a section called ${name}.`,
+  duplicateSubsection: (name: string): string =>
+    `There is already a subsection called ${name} here.`,
+  duplicateItemInSection: (name: string): string => `${name} is already in this section.`,
+  duplicateItemIn: (name: string, containerName: string): string =>
+    `${name} is already in ${containerName}.`,
+
+  // --- Lists ---
+  listMissing: 'This list no longer exists.',
+  duplicateListItem: (name: string): string => `${name} is already on this list.`,
+  defaultListBase: (day: number, month: string): string => `Shopping ${day} ${month}`,
+
+  // --- Shopping ---
+
+  // --- Archive ---
+
+  // --- Sharing ---
+
+  // --- Import ---
+
+  // --- Backup ---
+
+  // --- Settings ---
+};
