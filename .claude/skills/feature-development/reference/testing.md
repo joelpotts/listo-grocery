@@ -17,7 +17,7 @@ Tools: **Vitest** + **fake-indexeddb** (unit), **@vue/test-utils** + **happy-dom
 ## Shared helpers and fixtures (check before writing one)
 
 Planned owners; once they exist, list their real API here (the orchestrator updates this file after merges):
-- `tests/unit/helpers/db.ts` (LST-07): `resetDb()` deletes and reopens the Dexie db between tests; `fixedClock(startMs)` returns `{ now, advance(ms) }` wired through `src/db/clock.ts` `setClock`.
+- `tests/unit/helpers/db.ts` (exists, LST-07): `resetDb()` deletes and reopens the Dexie db between tests; `fixedClock(startMs)` returns `{ now, advance(ms) }` wired through `src/db/clock.ts` `setClock`; call `resetClock()` from `@/db/clock` in `afterEach`. `tests/unit/setup.ts` already imports `fake-indexeddb/auto`.
 - `tests/unit/helpers/builders.ts` (LST-08/09): `seedLibrary({ Dinner: { Risotto: ['Rice', 'Chicken stock', 'Parmesan'], Pasta: ['Spaghetti', 'Parmesan'] } })`, `seedList(name, items)`, returning the created records.
 - `tests/fixtures/backup-v1.json` (LST-20): a small invented backup; `tests/fixtures/share-codes.ts` (LST-16): known envelopes and their codes.
 - `tests/e2e/helpers/library.ts` (LST-10 `createSection(page, name)`, LST-11 `addSubsection(page, section, name, items)`), `tests/e2e/helpers/lists.ts` (LST-12 `createList(page)`); `tests/e2e/helpers/guards.ts` + `tests/e2e/fixtures.ts` (LST-23): every spec imports `test` from the fixture, which fails on console errors, CSP violations and other-origin requests.
