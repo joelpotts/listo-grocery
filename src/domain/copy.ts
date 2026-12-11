@@ -18,6 +18,14 @@ export const copy = {
   goToLists: 'Go to lists',
   goToLibrary: 'Go to library',
   deletedToast: (name: string): string => `Deleted ${name}`,
+  close: 'Close',
+  cancel: 'Cancel',
+  done: 'Done',
+  save: 'Save',
+  delete: 'Delete',
+  back: 'Back',
+  charCount: (count: number, max: number): string => `${count} / ${max}`,
+  moreActionsFor: (name: string): string => `More actions for ${name}`,
 
   // --- Library ---
   sectionMissing: 'This section no longer exists.',
