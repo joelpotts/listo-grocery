@@ -738,3 +738,39 @@ describe('seedLibrary', () => {
     );
   });
 });
+
+describe('equal orders after an undo (D15)', () => {
+  beforeEach(() => {
+    // Later records get smaller ids, so the old id-order tie-break would put them first.
+    let next = 999;
+    vi.spyOn(crypto, 'randomUUID').mockImplementation(
+      () => `00000000-0000-4000-8000-000000000${String(next--).padStart(3, '0')}` as const,
+    );
+  });
+
+  it('a section restored by undo comes back before a section created meanwhile', async () => {
+    const clock = fixedClock(new Date(2026, 11, 9, 12).getTime());
+    valueOfSection(await createSection({ name: 'Breakfast' }));
+    clock.advance(1000);
+    const dinner = valueOfSection(await createSection({ name: 'Dinner' }));
+    const snapshot = await deleteSection(dinner.id);
+    clock.advance(1000);
+    const lunch = valueOfSection(await createSection({ name: 'Lunch' }));
+    expect(lunch.order).toBe(dinner.order);
+
+    await restoreSnapshot(snapshot);
+
+    expect((await getSectionsWithCounts()).map((section) => section.name)).toEqual([
+      'Breakfast',
+      'Dinner',
+      'Lunch',
+    ]);
+  });
+});
+
+function valueOfSection<T>(result: Result<T>): T {
+  if (!result.ok) {
+    throw new Error(`expected ok, got ${result.error.code}`);
+  }
+  return result.value;
+}

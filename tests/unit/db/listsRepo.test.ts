@@ -1086,3 +1086,115 @@ describe('a failure part-way leaves the tables unchanged', () => {
     expect(await listTables()).toEqual(before);
   });
 });
+
+// --- Review fixes (after LST-09) ---
+
+describe('merges that change nothing write nothing (P21)', () => {
+  it('a second ad hoc "Milk" writes nothing', async () => {
+    const { list } = await seedList('Shopping 9 Dec', []);
+    valueOf(await addAdHocItem(list.id, 'Milk'));
+    const bulkPut = vi.spyOn(db.listItems, 'bulkPut');
+    const put = vi.spyOn(db.listItems, 'put');
+
+    const result = valueOf(await addAdHocItem(list.id, 'milk'));
+
+    expect(result.kind).toBe('merged');
+    expect(bulkPut).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('adding the same subsection twice writes nothing the second time', async () => {
+    const library = await seedLibrary(LIBRARY_SEED);
+    const pasta = library.subsections['Dinner › Pasta']?.id ?? '';
+    const { list } = await seedList('Shopping 9 Dec', []);
+    await addSubsection(list.id, pasta);
+    const bulkPut = vi.spyOn(db.listItems, 'bulkPut');
+    const bulkAdd = vi.spyOn(db.listItems, 'bulkAdd');
+
+    expect(await addSubsection(list.id, pasta)).toEqual({
+      added: 0,
+      merged: 2,
+      subsectionName: 'Pasta',
+    });
+    expect(bulkPut).not.toHaveBeenCalled();
+    expect(bulkAdd).not.toHaveBeenCalled();
+  });
+
+  it('a merge that adds a source still writes it', async () => {
+    const library = await seedLibrary(LIBRARY_SEED);
+    const { list } = await seedList('Shopping 9 Dec', []);
+    await addSubsection(list.id, library.subsections['Dinner › Risotto']?.id ?? '');
+    const bulkPut = vi.spyOn(db.listItems, 'bulkPut');
+
+    await addSubsection(list.id, library.subsections['Dinner › Pasta']?.id ?? '');
+
+    expect(bulkPut).toHaveBeenCalledTimes(1);
+    const parmesan = (await getListItems(list.id)).find((item) => item.name === 'Parmesan');
+    expect(parmesan?.sources).toEqual([RISOTTO, PASTA]);
+  });
+});
+
+describe('equal orders after an undo (D15)', () => {
+  beforeEach(() => {
+    // Later records get smaller ids, so the old id-order tie-break would put them first.
+    let next = 999;
+    vi.spyOn(crypto, 'randomUUID').mockImplementation(
+      () => `00000000-0000-4000-8000-000000000${String(next--).padStart(3, '0')}` as const,
+    );
+  });
+
+  it('an archived list restored by undo comes back before a list created meanwhile', async () => {
+    await seedList('Alpha', []);
+    clock.advance(1000);
+    const { list } = await seedList('Bravo', []);
+    const snapshot = await archiveList(list.id);
+    clock.advance(1000);
+    const created = await createList();
+    expect(created.order).toBe(list.order);
+
+    await restoreSnapshot(snapshot);
+
+    expect((await getActiveLists()).map((summary) => summary.name)).toEqual([
+      'Alpha',
+      'Bravo',
+      created.name,
+    ]);
+  });
+
+  it('a list item restored by undo comes back before an item added meanwhile', async () => {
+    const { list, items } = await seedList('Shopping 9 Dec', [{ name: 'Rice' }, { name: 'Oats' }]);
+    const snapshot = await deleteListItem(items[1]?.id ?? '');
+    clock.advance(1000);
+    valueOf(await addAdHocItem(list.id, 'Milk'));
+
+    await restoreSnapshot(snapshot);
+
+    expect((await getListItems(list.id)).map((item) => item.name)).toEqual([
+      'Rice',
+      'Oats',
+      'Milk',
+    ]);
+  });
+});
+
+describe('archived lists are read-only (P22)', () => {
+  it('reorderListItems throws and changes nothing', async () => {
+    const { list, items } = await seedList('Shopping 9 Dec', [{ name: 'Rice' }, { name: 'Oats' }], {
+      status: 'archived',
+    });
+    const before = await listTables();
+
+    await expect(
+      reorderListItems(list.id, [items[1]?.id ?? '', items[0]?.id ?? '']),
+    ).rejects.toThrow('reorderListItems: list is archived');
+    expect(await listTables()).toEqual(before);
+  });
+
+  it('deleteListItem returns the empty snapshot and changes nothing', async () => {
+    const { items } = await seedList('Shopping 9 Dec', [{ name: 'Rice' }], { status: 'archived' });
+    const before = await listTables();
+
+    expect(await deleteListItem(items[0]?.id ?? '')).toEqual({ label: '', put: {} });
+    expect(await listTables()).toEqual(before);
+  });
+});

@@ -51,7 +51,11 @@ const EMPTY_SNAPSHOT: Snapshot = { label: '', put: {} };
 const compareNames = (a: { name: string }, b: { name: string }): number =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true });
 
-const byOrder = (a: { order: number }, b: { order: number }): number => a.order - b.order;
+/** By `order`; equal orders (possible after an undo restores an old order) fall back to `createdAt`. */
+const byOrder = (
+  a: { order: number; createdAt: number },
+  b: { order: number; createdAt: number },
+): number => a.order - b.order || a.createdAt - b.createdAt;
 
 const notFound = (): Result<never> => err('not_found', '');
 
@@ -125,7 +129,9 @@ function reordered<T extends { id: ID; order: number }>(
 }
 
 /** The siblings sorted A–Z with `order` rewritten 0…n−1; ties keep their current order. */
-function sortedAZ<T extends { name: string; order: number }>(siblings: readonly T[]): T[] {
+function sortedAZ<T extends { name: string; order: number; createdAt: number }>(
+  siblings: readonly T[],
+): T[] {
   return [...siblings]
     .sort(byOrder)
     .sort(compareNames)

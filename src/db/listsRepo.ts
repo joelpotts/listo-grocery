@@ -48,7 +48,11 @@ const LIST_TABLES = [db.lists, db.listItems];
 const ADD_TABLES = [db.lists, db.listItems, db.sections, db.subsections, db.items];
 const EMPTY_SNAPSHOT: Snapshot = { label: '', put: {} };
 
-const byOrder = (a: { order: number }, b: { order: number }): number => a.order - b.order;
+/** By `order`; equal orders (possible after an undo restores an old order) fall back to `createdAt`. */
+const byOrder = (
+  a: { order: number; createdAt: number },
+  b: { order: number; createdAt: number },
+): number => a.order - b.order || a.createdAt - b.createdAt;
 
 const notFound = (): Result<never> => err('not_found', '');
 
@@ -298,7 +302,8 @@ function planAdds(
     byKey.set(item.nameKey, item);
     if (added.has(item.id)) {
       added.set(item.id, item);
-    } else {
+    } else if (item !== existing) {
+      // P21: a merge that changes nothing writes nothing.
       changed.set(item.id, item);
     }
     const first = existing.sources[0];
@@ -535,19 +540,26 @@ export async function setChecked(id: ID, checked: boolean): Promise<void> {
   });
 }
 
-/** Rewrites a list's item order (Flat view). @throws RangeError when the ids differ from its items. */
+/**
+ * Rewrites a list's item order (Flat view). @throws RangeError when the ids differ from its items;
+ * Error when the list is archived (read-only, P22).
+ */
 export async function reorderListItems(listId: ID, orderedIds: ID[]): Promise<void> {
-  await db.transaction('rw', db.listItems, async () => {
+  await db.transaction('rw', LIST_TABLES, async () => {
+    if ((await db.lists.get(listId))?.status === 'archived') {
+      throw new Error('reorderListItems: list is archived');
+    }
     const items = await itemsOf(listId);
     await db.listItems.bulkPut(reordered('reorderListItems', items, orderedIds));
   });
 }
 
-/** Deletes a list item; undo with the snapshot. Unknown id: empty snapshot. */
+/** Deletes a list item; undo with the snapshot. Unknown id or archived list (P22): empty snapshot. */
 export async function deleteListItem(id: ID): Promise<Snapshot> {
-  return db.transaction('rw', db.listItems, async (): Promise<Snapshot> => {
+  return db.transaction('rw', LIST_TABLES, async (): Promise<Snapshot> => {
     const item = await db.listItems.get(id);
-    if (item === undefined) {
+    const list = item && (await db.lists.get(item.listId));
+    if (item === undefined || list === undefined || list.status === 'archived') {
       return EMPTY_SNAPSHOT;
     }
     await db.listItems.delete(id);
