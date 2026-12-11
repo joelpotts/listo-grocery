@@ -1,0 +1,88 @@
+# LST-05 · Toasts and undo
+
+| Field | Value |
+|---|---|
+| Milestone | M0 Foundation |
+| Size | **S** |
+| Model | **Sonnet 5.5** |
+| Depends on | LST-04, LST-07 |
+| Plan refs | PLAN §7.10, §6.5, §8.1 (Feedback), §8.2 (toast colours, Elevation), §8.4, §8.5, §8.6 #5, P19, D2, D11 |
+| Design refs | "Listo design" Components · Light and Components · Dark: Toast; Lists: Toast after archiving; List build: Toasts, Grouped view Dark (+1 toast); Desktop: List build + library (toast over the list column) |
+
+## Goal
+One place that shows short messages at the bottom of the screen, with at most one action (Undo or +1). Undo restores exactly what a delete, archive, move or import Replace changed. Every later story uses this instead of its own toast.
+
+## Spec
+
+### Behaviour (PLAN §7.10, §8.1, P19)
+- **One toast at a time.** Showing a new toast replaces the current one immediately.
+- **Duration:** a toast **with an action** (Undo or +1) stays **5,000 ms**; a toast **without an action** stays **3,000 ms** (P19). A caller may pass `durationMs` to override (not needed by any planned story).
+- The timer **pauses** while the pointer is over the toast or focus is inside it, and resumes on leave/blur.
+- A toast **never takes focus** when it appears. It is announced politely: the host is `role="status"` with `aria-live="polite"`.
+- The action button is a real `<button>`, reachable by Tab. Pressing it runs the action and closes the toast.
+- **Undo:** `useUndo().offer(snapshot, message)` shows `message` with an "Undo" action. Pressing Undo calls `restoreSnapshot(snapshot)` (LST-07, one transaction) and then shows "Restored" (no action, 3 s). Only the **latest** snapshot is kept: when another toast (of any kind) replaces an undo toast, that snapshot is dropped and can no longer be restored. When the undo toast times out, the snapshot is dropped too.
+- If `restoreSnapshot` rejects, show "Couldn't undo that." (no action, 3 s) and log `console.warn` in dev builds only. The database is unchanged because the restore is one transaction.
+- The toast survives route changes: `ToastHost` is mounted once in `App.vue`, outside `<RouterView>`.
+- **Position:** bottom centre. On phones (< 1024 px) it sits `--space-16` above the `BottomBar` (LST-03) using `bottom: calc(max(var(--bottom-bar-height, 0px), env(safe-area-inset-bottom)) + var(--space-16))` (`--bottom-bar-height` is set by LST-03's `AppShell` and already includes the bottom safe area; it is `0px` when no bar is shown). From 1024 px it centres over the main column, never under a side column such as the library column on List build (PLAN §8.1, §8.6 #5). Implementation: `ToastHost` centres over the bounding box of the **last** element in the document with the attribute `data-toast-anchor` (LST-03's `AppShell` puts it on the main column; a view with a side column, such as List build in LST-14, puts it on its list column), re-measured on show and on resize; with no such element it centres in the viewport.
+- **Look:** inverted in both themes: background `--color-toast-bg`, radius `--radius-card`, text `--color-toast-text`, action `--color-toast-action` (`--type-button` with weight 700, `--button-height` tall, transparent background), `--border-width` outline `--color-toast-outline` (transparent in light, `#C9CEC8` in dark), shadow `--shadow-toast` (none in dark), `z-index: var(--z-toast)`: all these tokens exist from LST-02; don't add tokens here. Min height `--row-min` (52 px), max width `--dialog-width` (480 px), `--type-secondary`, message wraps to 2 lines max.
+- Reduced motion: no slide/fade; it just appears and disappears.
+
+### Wording (add to `src/domain/copy.ts`)
+
+| Key | Group | Text |
+|---|---|---|
+| `copy.undo` | Common | "Undo" |
+| `copy.restored` | Common | "Restored" |
+| `copy.undoFailed` | Common | "Couldn't undo that." |
+
+"Restored" comes from PLAN §7.10. "Couldn't undo that." is in PLAN §13.4 (D14).
+
+### API
+
+```ts
+// src/stores/toast.ts (Pinia, transient state only)
+interface ToastAction { label: string; run: () => void | Promise<void>; disabled?: boolean }
+interface Toast { id: number; message: string; action?: ToastAction; durationMs: number }
+// state: current: Toast | null
+// actions: show(input), dismiss(id?)
+
+// src/composables/useToast.ts
+export function useToast(): {
+  show(input: { message: string; action?: ToastAction; durationMs?: number }): number; // returns the toast id
+  dismiss(id?: number): void;
+};
+
+// src/stores/undo.ts (Pinia): holds { toastId: number; snapshot: Snapshot } | null
+
+// src/composables/useUndo.ts
+export function useUndo(): {
+  offer(snapshot: Snapshot, message: string): void; // shows `message` + "Undo" for 5 s
+};
+```
+- `ToastAction.disabled` exists for the +1 action at quantity 99 (PLAN §5.3: "The +1 toast action does nothing at 99 (button disabled)"). The button renders `disabled`.
+- Durations are constants in `src/stores/toast.ts`: `TOAST_ACTION_MS = 5000`, `TOAST_PLAIN_MS = 3000`.
+
+### `src/components/ToastHost.vue`
+- No props. Renders `useToast` state. Container `role="status"` `aria-live="polite"` `aria-atomic="true"` is **always in the DOM** (empty when no toast) so screen readers pick up changes.
+- Mounted in `App.vue` by this story.
+
+### Existing code to build on
+- `Snapshot`, `restoreSnapshot` in `src/db/snapshots.ts`, `copy` in `src/domain/copy.ts`: planned in LST-07 (PLAN §6.5).
+- `AppButton` (ghost variant for the action), `AppIcon`: LST-04 / LST-02.
+- `App.vue`, `AppShell` with the main column (`data-toast-anchor`) and `BottomBar`: planned in LST-03. If LST-03 has not merged, mount `ToastHost` in `App.vue` and centre in the viewport; note it in the report.
+
+### Out of scope
+- Calling `offer` from any feature: every delete, archive, move and import story wires its own undo.
+- The +1 behaviour itself (LST-13/LST-14 pass the action).
+
+## Acceptance criteria
+- [ ] `show` without an action hides after 3,000 ms and not at 2,999 ms; with an action after 5,000 ms and not at 4,999 ms (fake timers) — `tests/unit/composables/useToast.test.ts`
+- [ ] A second `show` replaces the first immediately; the first one's timer no longer hides the second — `useToast.test.ts`
+- [ ] Hover/focus pauses the timer and leaving resumes it with the remaining time — `tests/unit/components/ToastHost.test.ts`
+- [ ] `offer` then Undo: `restoreSnapshot` is called once with the snapshot, the toast becomes "Restored" without an action, and the tables (fake-indexeddb, a deleted record put back by the snapshot) are deep-equal to before the delete — `tests/unit/composables/useUndo.test.ts`
+- [ ] `offer` then any other `show`: the old snapshot can't be restored (Undo button gone, store cleared) — `useUndo.test.ts`
+- [ ] `restoreSnapshot` rejecting shows "Couldn't undo that." — `useUndo.test.ts`
+- [ ] Host is `role="status"` `aria-live="polite"`, present while empty; showing a toast does not move `document.activeElement`; the action button is a `<button>` with the action label; `disabled: true` renders a disabled button — `ToastHost.test.ts`
+- [ ] With two `data-toast-anchor` elements (outer 0–1200 px, inner 0–720 px, mocked bounding boxes) the toast's centre is at 360 px; with none, at the viewport centre — `ToastHost.test.ts`
+- [ ] With reduced motion emulated there are no transitions (computed `transition-duration` 0s) — `ToastHost.test.ts`
+- [ ] `npm run lint && npm run typecheck && npm run test` pass, and `npm run test:e2e` passes (the existing smoke and nav journeys still pass with `ToastHost` mounted)
