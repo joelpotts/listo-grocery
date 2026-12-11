@@ -32,6 +32,7 @@ export const copy = {
   listMissing: 'This list no longer exists.',
   duplicateListItem: (name: string): string => `${name} is already on this list.`,
   defaultListBase: (day: number, month: string): string => `Shopping ${day} ${month}`,
+  otherGroup: 'Other',
 
   // --- Shopping ---
 
