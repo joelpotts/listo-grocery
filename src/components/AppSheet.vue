@@ -170,7 +170,10 @@ onScopeDispose(stopWatchingViewport);
 }
 
 .app-sheet__body {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-12);
   padding: var(--space-8) var(--space-16) var(--space-16);
   overflow-y: auto;
 }
