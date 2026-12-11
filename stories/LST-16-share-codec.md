@@ -103,7 +103,7 @@ export const MAX_JSON_FILE_BYTES = 10 * 1024 * 1024; // 10 MB = 10,485,760 bytes
 Exports at least: the PLAN §9.1 example list envelope (`{"v":1,"t":"list","d":{"n":"Shopping 9 Dec","i":[["Milk",2],["Parmesan",1,"",[["Dinner","Risotto"],["Dinner","Pasta"]]]]}}`) with its JSON string and code; a "Dinner" section envelope (subsections Risotto: Rice, Chicken stock, Parmesan; Pasta: Spaghetti, Parmesan); a "Risotto" subsection envelope. Data is invented.
 
 ### Existing code to build on
-Planned in LST-07: `Result`, `AppError`, `nameKey`, `truncate`, `clampQuantity`, `copy`, types. LST-08: `getSectionTree`, `getSubsectionNode`, `seedLibrary`. LST-09: `getList`, `getListItems`, `seedList`. `lz-string` and `zod` are allowed dependencies (PLAN §4.1); add them to `package.json`.
+Planned in LST-07: `Result`, `AppError`, `nameKey`, `truncate`, `clampQuantity`, `copy`, types. LST-08: `getSectionTree`, `getSubsectionNode`, `seedLibrary`. LST-09: `getList`, `getListItems`, `seedList`. `lz-string` 1.5.0 and `zod` 4.6.7 are already installed and pinned in `package.json` (added on `main` before this story so parallel stories don't both change it); don't change `package.json`. Note: this is **Zod 4**; use its current API and docs (e.g. error customisation differs from Zod 3).
 
 ### Out of scope
 - Share sheet UI, QR rendering, clipboard (LST-18); import preview and saving (LST-17, LST-19); backup files and `parseJsonFile` (LST-20).
