@@ -162,6 +162,7 @@ onBeforeUnmount(() => {
     <div class="page-header__main">
       <AppButton
         v-if="hasInPageBack"
+        class="page-header__back"
         variant="ghost"
         :to="backTo"
         @click="showBack && emit('back')"
@@ -242,6 +243,11 @@ onBeforeUnmount(() => {
 .page-header__main {
   flex: 1;
   min-width: 0;
+}
+
+.page-header__back {
+  /* Lines the back text up with the title: the ghost button pads its text by --space-16. */
+  margin-left: calc(-1 * var(--space-16));
 }
 
 .page-header__row {
