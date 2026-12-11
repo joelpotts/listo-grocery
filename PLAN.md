@@ -128,7 +128,7 @@ These decisions fill gaps in the specification. They are binding and are repeate
 |---|---|
 | Build | Vite, TypeScript, npm, **Node 24 LTS** (P2) |
 | UI | Vue 3, Composition API only. **Every component uses `<script setup lang="ts">`.** No Options API, no React. |
-| Routing | Vue Router 4, HTML5 history mode |
+| Routing | Vue Router (5.x as installed by LST-01; exact version in `package.json`), HTML5 history mode |
 | Storage | Dexie 4 on IndexedDB; `liveQuery` wrapped in a `useLiveQuery` composable |
 | UI state | Pinia, only for transient state (toast, undo buffer, picker open, import session). IndexedDB is the source of truth for data. |
 | PWA | `vite-plugin-pwa` (Workbox, `generateSW`) |

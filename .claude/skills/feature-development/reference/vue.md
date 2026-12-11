@@ -1,6 +1,6 @@
 # Vue conventions
 
-Vue 3 (Composition API only), `<script setup lang="ts">`, Vue Router 4 (HTML5 history), Pinia, Vite. No UI library, no CSS framework. App design: PLAN §7 and §8.
+Vue 3 (Composition API only), `<script setup lang="ts">`, Vue Router 5 (HTML5 history), Pinia, Vite. No UI library, no CSS framework. App design: PLAN §7 and §8.
 
 ## Single-file component layout
 

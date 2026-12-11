@@ -169,6 +169,11 @@ Later stories add builders in `tests/unit/helpers/builders.ts` (LST-08, LST-09);
 ### Existing code to build on
 LST-01: Vite + TS strict project, `@/` alias, Vitest node/happy-dom projects with `tests/unit/setup.ts`, ESLint rule forbidding `dexie` and `@/db/schema` in components and views.
 
+### As built in LST-01 (read before starting)
+- Installed versions are recent majors: Vue 3.5, **Vue Router 5**, **Pinia 4**, **Vite 8**, **TypeScript 6**, **ESLint 10**, **Vitest 5**, Playwright 1.66, happy-dom 21. Exact versions are pinned in `package.json`; check that package's current docs, not older ones.
+- `src/router.ts` exports `routes` (array of `RouteRecordRaw`) and `router` (`createWebHistory()`); `App.test.ts` builds its own router from `routes` with `createMemoryHistory()` and waits one tick after `router.isReady()` for the lazy view.
+- `tsconfig.json` maps `"@/*": ["./src/*"]` (TypeScript 6 needs the `./`). `vitest.config.ts` imports `./vite.config.ts` with the extension and uses the `verbose` reporter so the `unit` / `dom` project names show.
+
 ### Out of scope
 - `libraryRepo` (LST-08), `listsRepo`, `merge.ts`, `grouping.ts` (LST-09), `firstData.ts` and `navigator.storage.persist()` (LST-08), backup (LST-20), sharing (LST-16).
 - Any UI. `useTheme` (LST-02) uses `metaRepo` from here.
