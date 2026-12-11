@@ -137,6 +137,14 @@ export function useDeleteSection(): {
 - The Share menu item and share sheet: LST-18.
 - New shared components. If a variant is missing (for example a `RowMenu` disabled item), add it to the owning component and note it in the report.
 
+### As built in LST-03 and LST-06 (read before starting)
+- The shell exists (catalogue: `AppShell`, `AppBar`, `NavMenu`, `NavBar`, `BottomBar`, `PageHeader`, `MissingState`, all "exists (LST-03)"). Route names: `lists`, `list`, `shop`, `archive`, `library`, `section` (child of `library`), `import`, `settings`, `not-found`; `RouteMeta { area; hideNav? }` is declared in `src/router.ts`. Placeholder views under `src/views/` render only a `PageHeader` with a plain-string title: replace the whole placeholder, and move its title into `copy.ts`.
+- `PageHeader` props: `title`, `meta?`, `backTo?`, `backLabel?`, `showBack?` (emits `back`), `editable?`, `editLabel?`, `editError?`, `v-model:editing`, `level?: 1 | 2`, `inPage?`; emits `rename(name)`; slots `actions`, `aside`. Views never use its store (`usePageHeaderStore`). `BottomBar` has a default slot only and renders nothing from 1024 px.
+- `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
+- `LibraryView` currently renders its `PageHeader` plus `<RouterView />` and hides its header below 1024 px when the route name is `section`; `SectionView` is a placeholder with an `<h2>` "Section" (`level: 2`). Replace both with `LibraryLayout` as specified here.
+- `DragList`, `DragHandle` and `QuantityStepper` exist (catalogue, "exists (LST-06)"). `DragList` renders each slot inside an `<li data-item-id>` it owns: the slot content must not be another `<li>`. Escape during a keyboard lift stops propagation. Pointer dragging is not covered by any test yet: this story's E2E must drag one row with the mouse (Playwright `dragTo` on the handle) and check the saved order.
+- `QuantityStepper` has `v-model`, `itemName` and `disabled?` only; the range is fixed at 1–99 (no `min`/`max` props).
+
 ## Acceptance criteria
 - [ ] Pointer drag (handed over from LST-06): dragging "Dinner" by its handle below "Cleaning" saves the new order and it survives a reload — E2E in `tests/e2e/library.spec.ts` with mouse on Desktop Chrome and touch on Pixel 7.
 - [ ] Sections show in `order` with name, one-line note and count ("24 items", "1 item", "No items") — component test `tests/unit/views/LibraryView.test.ts`.

@@ -112,6 +112,11 @@ Reuse, don't redefine: `addedToast`, `mergedToast`, "+1", `useMergeToast` (LST-1
 - Editing the library from the picker.
 - Quick add (LST-13).
 
+### As built in LST-03 (read before starting)
+- The shell exists (catalogue: `AppShell`, `AppBar`, `NavMenu`, `NavBar`, `BottomBar`, `PageHeader`, `MissingState`, all "exists (LST-03)"). Route names: `lists`, `list`, `shop`, `archive`, `library`, `section` (child of `library`), `import`, `settings`, `not-found`; `RouteMeta { area; hideNav? }` is declared in `src/router.ts`. Placeholder views under `src/views/` render only a `PageHeader` with a plain-string title: replace the whole placeholder, and move its title into `copy.ts`.
+- `PageHeader` props: `title`, `meta?`, `backTo?`, `backLabel?`, `showBack?` (emits `back`), `editable?`, `editLabel?`, `editError?`, `v-model:editing`, `level?: 1 | 2`, `inPage?`; emits `rename(name)`; slots `actions`, `aside`. Views never use its store (`usePageHeaderStore`). `BottomBar` has a default slot only and renders nothing from 1024 px.
+- `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
+
 ## Acceptance criteria
 - [ ] The accordion shows sections collapsed with counts. Expanding Dinner shows its direct items, then Risotto and Pasta. The subsection's **Add** is outside its toggle button and disabled for an empty subsection — component test `tests/unit/components/LibraryPicker.test.ts`.
 - [ ] Search "parm" lists both Parmesans with paths "Dinner › Risotto" and "Dinner › Pasta". "creme" finds "Crème fraîche". "xyz" shows `Nothing in your library matches "xyz".`. Clearing restores the previously expanded rows — component test.

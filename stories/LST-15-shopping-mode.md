@@ -80,6 +80,12 @@ A tick or edit made in another tab (or from build mode in another window) update
 - The Archive screen (LST-26); journey 5 checks archiving through the Lists screen's "Archive (1)" link.
 - Changing quantities, notes or order in shopping mode.
 
+### As built in LST-03 (read before starting)
+- The shell exists (catalogue: `AppShell`, `AppBar`, `NavMenu`, `NavBar`, `BottomBar`, `PageHeader`, `MissingState`, all "exists (LST-03)"). Route names: `lists`, `list`, `shop`, `archive`, `library`, `section` (child of `library`), `import`, `settings`, `not-found`; `RouteMeta { area; hideNav? }` is declared in `src/router.ts`. Placeholder views under `src/views/` render only a `PageHeader` with a plain-string title: replace the whole placeholder, and move its title into `copy.ts`.
+- `PageHeader` props: `title`, `meta?`, `backTo?`, `backLabel?`, `showBack?` (emits `back`), `editable?`, `editLabel?`, `editError?`, `v-model:editing`, `level?: 1 | 2`, `inPage?`; emits `rename(name)`; slots `actions`, `aside`. Views never use its store (`usePageHeaderStore`). `BottomBar` has a default slot only and renders nothing from 1024 px.
+- `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
+- The `shop` route has `hideNav`: no app bar, menu or navbar. `ListShopView` uses `PageHeader` with `inPage`, so it must supply Back itself (`backTo` to the list, or `showBack` plus a `back` handler).
+
 ## Acceptance criteria
 - [ ] An archived list and an empty active list both redirect to `/lists/:id`; an unknown id shows "This list no longer exists." — component tests `tests/unit/views/ListShopView.test.ts`
 - [ ] No Menu button and no navbar on this route at 360x640, 800x900 and 1280x820 — component test plus `run-app` screenshots

@@ -128,6 +128,15 @@ Reuse, don't redefine: `listMeta`, `duplicatedToast`, `deleteListConfirm`, `list
 - The picker, the "Add from library" buttons, the library column and its toast anchor (LST-14). Shopping mode (LST-15). Share menu item and the desktop Share button (LST-18). The archived read-only view (LST-26).
 - Don't create UI kit look-alikes; a missing variant goes into the owning component (note it in the report).
 
+### As built in LST-03 and LST-06 (read before starting)
+- The shell exists (catalogue: `AppShell`, `AppBar`, `NavMenu`, `NavBar`, `BottomBar`, `PageHeader`, `MissingState`, all "exists (LST-03)"). Route names: `lists`, `list`, `shop`, `archive`, `library`, `section` (child of `library`), `import`, `settings`, `not-found`; `RouteMeta { area; hideNav? }` is declared in `src/router.ts`. Placeholder views under `src/views/` render only a `PageHeader` with a plain-string title: replace the whole placeholder, and move its title into `copy.ts`.
+- `PageHeader` props: `title`, `meta?`, `backTo?`, `backLabel?`, `showBack?` (emits `back`), `editable?`, `editLabel?`, `editError?`, `v-model:editing`, `level?: 1 | 2`, `inPage?`; emits `rename(name)`; slots `actions`, `aside`. Views never use its store (`usePageHeaderStore`). `BottomBar` has a default slot only and renders nothing from 1024 px.
+- `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
+- `DragList`, `DragHandle` and `QuantityStepper` exist (catalogue, "exists (LST-06)"). `DragList` renders each slot inside an `<li data-item-id>` it owns: the slot content must not be another `<li>`. Escape during a keyboard lift stops propagation. Pointer dragging is not covered by any test yet: this story's E2E must drag one row with the mouse (Playwright `dragTo` on the handle) and check the saved order.
+- `QuantityStepper` has `v-model`, `itemName` and `disabled?` only; the range is fixed at 1–99 (no `min`/`max` props).
+- **Handle column:** `DragHandle` is 44 px wide, but PLAN §8.6 #2 gives flat-view items a 40 px handle column. Lay the column out at 40 px in `ListItemRow` with a scoped style (the handle keeps its 44 px hit target and overlaps the row padding by 4 px); do not change `DragHandle`.
+- The inline list name uses `PageHeader` with `editable`, `editLabel` "List name", `editError` and `v-model:editing`; it emits `rename(name)`, and the field has `maxlength` 80 and no counter.
+
 ## Acceptance criteria
 - [ ] States: with `list` `undefined` nothing renders inside `<main>` (no header, no empty state); `null` shows "This list no longer exists." with [Go to lists] → `/`; an archived list shows only the header with Back → `/archive`; an empty active list shows the sentence and no button — component tests `tests/unit/views/ListBuildView.test.ts` with mocked repos
 - [ ] Meta reads "6 items · 1 in cart" with 6 items and 1 ticked, and "No items" for an empty list (from `copy.listMeta`) — component test

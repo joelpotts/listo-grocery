@@ -120,6 +120,13 @@ Planned in LST-07: `db`, `now()`, `setMeta`, types, `Result`, `nameKey`, `resetD
 - Settings Backup card and Export button (LST-21), backup preview, Replace confirm dialog, "Backup restored" / "Backup merged" / "Nothing was replaced…" toasts and navigation (LST-28), the backup reminder banner (LST-21).
 - Backing up preferences (`meta`) (P16).
 
+### As built in LST-16 (read before starting)
+- `src/sharing/envelope.ts`: `Envelope`, `ListEnvelope`, `SectionEnvelope`, `SubsectionEnvelope`, `SharedListItem`, `SharedLibItem`, `SharedSection`, `SharedSubsection`, `SharedSource`, `MAX_IMPORT_ITEMS` (2000), `validateEnvelope(json): Result<Envelope>` (structure checked with Zod 4, then cleaned in plain functions: trims and cuts names, de-duplicates, strips unknown keys).
+- `src/sharing/encode.ts`: `listToEnvelope`, `sectionToEnvelope(sectionId)`, `subsectionToEnvelope(subsectionId)` (async, read through repos), `encodeEnvelope(envelope): string`, `buildShareLink(code, origin = window.location.origin)`.
+- `src/sharing/decode.ts`: `extractCode(input): string | null`, `decodeCode(code): Result<Envelope>`, `parseEnvelopeJson(text): Result<Envelope>`, constants `MAX_CODE_LENGTH`, `MAX_DECOMPRESSED_LENGTH`, `MAX_JSON_FILE_BYTES` (10 MiB). Errors are `AppError` codes `unreadable`, `newer_version`, `too_large` with the copy keys `importUnreadable`, `importNewerVersion`, `importTooLarge` (Import group of `copy.ts`). `Result` is `{ ok: true; value } | { ok: false; error }` from `src/domain/types.ts`.
+- Fixtures: `tests/fixtures/share-codes.ts` holds known envelopes and their codes.
+- `parseJsonFile` is not built: add it to `decode.ts` here, reusing `MAX_JSON_FILE_BYTES` and `parseEnvelopeJson`.
+
 ## Acceptance criteria
 - [ ] `buildBackup` on the seeded fixture data returns all five tables with ids, `app: 'listo'`, `kind: 'backup'`, `v: 1`, `exportedAt` = clock time, `appVersion` "1.0.0" — `backup.test.ts`
 - [ ] `backupFileName(new Date(2026, 11, 9))` → `listo-backup-2026-12-09.json`; `new Date(2027, 0, 5)` → `listo-backup-2027-01-05.json` — test

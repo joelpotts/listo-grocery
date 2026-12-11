@@ -131,6 +131,13 @@ Everything quoted above, plus labels "Import", "Paste code", "Paste", "Continue"
 - Backup files and their preview (LST-28).
 - Service-worker registration and hourly checks (LST-22).
 
+### As built in LST-03 and LST-16 (read before starting)
+- `src/sharing/envelope.ts`: `Envelope`, `ListEnvelope`, `SectionEnvelope`, `SubsectionEnvelope`, `SharedListItem`, `SharedLibItem`, `SharedSection`, `SharedSubsection`, `SharedSource`, `MAX_IMPORT_ITEMS` (2000), `validateEnvelope(json): Result<Envelope>` (structure checked with Zod 4, then cleaned in plain functions: trims and cuts names, de-duplicates, strips unknown keys).
+- `src/sharing/encode.ts`: `listToEnvelope`, `sectionToEnvelope(sectionId)`, `subsectionToEnvelope(subsectionId)` (async, read through repos), `encodeEnvelope(envelope): string`, `buildShareLink(code, origin = window.location.origin)`.
+- `src/sharing/decode.ts`: `extractCode(input): string | null`, `decodeCode(code): Result<Envelope>`, `parseEnvelopeJson(text): Result<Envelope>`, constants `MAX_CODE_LENGTH`, `MAX_DECOMPRESSED_LENGTH`, `MAX_JSON_FILE_BYTES` (10 MiB). Errors are `AppError` codes `unreadable`, `newer_version`, `too_large` with the copy keys `importUnreadable`, `importNewerVersion`, `importTooLarge` (Import group of `copy.ts`). `Result` is `{ ok: true; value } | { ok: false; error }` from `src/domain/types.ts`.
+- Fixtures: `tests/fixtures/share-codes.ts` holds known envelopes and their codes.
+- `ImportView` is a placeholder on route `import`; replace it. Route names and the `PageHeader` API are in the `ui-components` catalogue ("exists (LST-03)").
+
 ## Acceptance criteria
 - [ ] J7: share "Dinner" (Risotto + Pasta) with `copyShareLink`, open the link in a fresh browser context: the preview shows "Section", "Dinner", "2 subsections · 5 items" and the iOS caveat (Playwright is never standalone); the test clicks **Import here**, then **Add to library** creates it and shows "Added Dinner to the library"; opening the link again (and clicking **Import here**) shows "You already have a section called Dinner." with Merge / Replace / Keep both — E2E `tests/e2e/sharing.spec.ts`, all three projects
 - [ ] Opening `/import#1.<code>` clears the hash (`location.hash === ''`) and the browser Back button still works; setting a second code's hash while on `/import` replaces the preview with the new one — E2E

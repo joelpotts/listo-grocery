@@ -83,6 +83,12 @@ export function useUndo(): {
 - Calling `offer` from any feature: every delete, archive, move and import story wires its own undo.
 - The +1 behaviour itself (LST-13/LST-14 pass the action).
 
+### As built in LST-03 (read before starting)
+- The shell exists (catalogue: `AppShell`, `AppBar`, `NavMenu`, `NavBar`, `BottomBar`, `PageHeader`, `MissingState`, all "exists (LST-03)"). Route names: `lists`, `list`, `shop`, `archive`, `library`, `section` (child of `library`), `import`, `settings`, `not-found`; `RouteMeta { area; hideNav? }` is declared in `src/router.ts`. Placeholder views under `src/views/` render only a `PageHeader` with a plain-string title: replace the whole placeholder, and move its title into `copy.ts`.
+- `PageHeader` props: `title`, `meta?`, `backTo?`, `backLabel?`, `showBack?` (emits `back`), `editable?`, `editLabel?`, `editError?`, `v-model:editing`, `level?: 1 | 2`, `inPage?`; emits `rename(name)`; slots `actions`, `aside`. Views never use its store (`usePageHeaderStore`). `BottomBar` has a default slot only and renders nothing from 1024 px.
+- `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
+- `App.vue` now renders only `<AppShell />`. Mount `ToastHost` in `App.vue` next to it (outside `<RouterView>`, as this story says). `AppShell` puts `data-toast-anchor` on the page container and sets `--bottom-bar-height` on `<html>` (`72px`, or `0px` with no bar).
+
 ## Acceptance criteria
 - [ ] `show` without an action hides after 3,000 ms and not at 2,999 ms; with an action after 5,000 ms and not at 4,999 ms (fake timers) — `tests/unit/composables/useToast.test.ts`
 - [ ] A second `show` replaces the first immediately; the first one's timer no longer hides the second — `useToast.test.ts`

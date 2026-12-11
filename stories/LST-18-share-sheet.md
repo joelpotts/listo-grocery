@@ -112,6 +112,13 @@ Built on `AppSheet` (bottom sheet < 1024 px, centred 480 px dialog ≥ 1024 px; 
 - New menu behaviour beyond the Share item; restyling the owners' rows.
 - Sharing archived lists.
 
+### As built in LST-16 (read before starting)
+- `src/sharing/envelope.ts`: `Envelope`, `ListEnvelope`, `SectionEnvelope`, `SubsectionEnvelope`, `SharedListItem`, `SharedLibItem`, `SharedSection`, `SharedSubsection`, `SharedSource`, `MAX_IMPORT_ITEMS` (2000), `validateEnvelope(json): Result<Envelope>` (structure checked with Zod 4, then cleaned in plain functions: trims and cuts names, de-duplicates, strips unknown keys).
+- `src/sharing/encode.ts`: `listToEnvelope`, `sectionToEnvelope(sectionId)`, `subsectionToEnvelope(subsectionId)` (async, read through repos), `encodeEnvelope(envelope): string`, `buildShareLink(code, origin = window.location.origin)`.
+- `src/sharing/decode.ts`: `extractCode(input): string | null`, `decodeCode(code): Result<Envelope>`, `parseEnvelopeJson(text): Result<Envelope>`, constants `MAX_CODE_LENGTH`, `MAX_DECOMPRESSED_LENGTH`, `MAX_JSON_FILE_BYTES` (10 MiB). Errors are `AppError` codes `unreadable`, `newer_version`, `too_large` with the copy keys `importUnreadable`, `importNewerVersion`, `importTooLarge` (Import group of `copy.ts`). `Result` is `{ ok: true; value } | { ok: false; error }` from `src/domain/types.ts`.
+- Fixtures: `tests/fixtures/share-codes.ts` holds known envelopes and their codes.
+- Not built yet, add them here as the Spec says: `QR_MAX_LINK_LENGTH`, `LINK_MAX_LENGTH` and `shareMode(linkLength)` in `encode.ts`.
+
 ## Acceptance criteria
 - [ ] Share appears in the six places above, in the listed order, and opens the sheet for that list, section or subsection — component tests per menu owner + E2E below
 - [ ] `shareMode` returns `all` at 1,800, `noQr` at 1,801 and 30,000, `fileOnly` at 30,001 — unit test `tests/unit/sharing/encode.test.ts`

@@ -142,6 +142,12 @@ Planned in LST-07: `db`, `DATA_TABLES`, `nameKey`, `validateName`, `firstFreeNam
 - Decoding and validation (LST-16), the import page, preview, choice buttons and showing toasts (LST-19), backups (LST-20; it calls the two merge helpers in its own transaction).
 - Moving subsections between sections (PLAN §3.2).
 
+### As built in LST-16 (read before starting)
+- `src/sharing/envelope.ts`: `Envelope`, `ListEnvelope`, `SectionEnvelope`, `SubsectionEnvelope`, `SharedListItem`, `SharedLibItem`, `SharedSection`, `SharedSubsection`, `SharedSource`, `MAX_IMPORT_ITEMS` (2000), `validateEnvelope(json): Result<Envelope>` (structure checked with Zod 4, then cleaned in plain functions: trims and cuts names, de-duplicates, strips unknown keys).
+- `src/sharing/encode.ts`: `listToEnvelope`, `sectionToEnvelope(sectionId)`, `subsectionToEnvelope(subsectionId)` (async, read through repos), `encodeEnvelope(envelope): string`, `buildShareLink(code, origin = window.location.origin)`.
+- `src/sharing/decode.ts`: `extractCode(input): string | null`, `decodeCode(code): Result<Envelope>`, `parseEnvelopeJson(text): Result<Envelope>`, constants `MAX_CODE_LENGTH`, `MAX_DECOMPRESSED_LENGTH`, `MAX_JSON_FILE_BYTES` (10 MiB). Errors are `AppError` codes `unreadable`, `newer_version`, `too_large` with the copy keys `importUnreadable`, `importNewerVersion`, `importTooLarge` (Import group of `copy.ts`). `Result` is `{ ok: true; value } | { ok: false; error }` from `src/domain/types.ts`.
+- Fixtures: `tests/fixtures/share-codes.ts` holds known envelopes and their codes.
+
 ## Acceptance criteria
 - [ ] `findClash`: list "Shopping 9 Dec" clashes with an active "shopping 9 dec" (returns its id and stored name) but not with an archived one (D7); section "Dinner" clashes with "DINNER"; subsection "Risotto" clashes only in the target section that has it; no `targetSectionId` or an unknown one → `null`; "Crème" vs "Creme" → no clash (D11) — `importer.test.ts`
 - [ ] `new`: the "Dinner" fixture into an empty DB creates 1 section, 2 subsections, 5 items with children `order` 0…n−1, returns `name` "Dinner", and sets `meta.firstDataAt` to the clock time; a list import creates unticked items with the imported quantities and sources (`["Dinner","Risotto"]` → `{ sectionName: 'Dinner', subsectionName: 'Risotto' }`) at `order` = end of active lists — test
