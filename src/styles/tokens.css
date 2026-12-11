@@ -1,0 +1,218 @@
+/*
+ * Design tokens (PLAN §8.2). Components use these, never raw values.
+ * Dark values live twice, because CSS can't share a rule between a selector and a media query:
+ * once for data-theme="dark" and once for "system" when the OS prefers dark. Keep them identical.
+ * A later story adds a token at the end of its group and updates tests/unit/styles/tokens.test.ts.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Colour */
+  --color-page: #f2f4f1;
+  --color-card: #ffffff;
+  --color-bg: #ffffff;
+  --color-surface: #f4f5f3;
+  --color-surface-2: #e9ece8;
+  --color-sheet: #ffffff;
+  --color-border: #dce0db;
+  --color-control: #7a827a;
+  --color-text: #161916;
+  --color-text-muted: #565d56;
+  --color-accent: #12813c;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #0f7536;
+  --color-accent-subtle: #e5f3e9;
+  --color-danger: #bf2a21;
+  --color-danger-fill: #bf2a21;
+  --color-danger-subtle: #fbeae9;
+  --color-focus: #1f5fdb;
+  --color-toast-bg: #1d211d;
+  --color-toast-text: #f0f2ef;
+  --color-toast-action: #7ddfa0;
+  --color-toast-outline: transparent;
+  --color-on-danger: #ffffff;
+  --color-scrim: rgba(12, 15, 12, 0.45);
+  --color-disabled-bg: #eceeeb;
+  --color-disabled-text: #9ba29a;
+  --color-qr-dark: #000000;
+  --color-qr-light: #ffffff;
+  --color-brand: #12813c;
+  --color-on-brand: #ffffff;
+
+  /* Type */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --type-page-title: 800 30px/38px var(--font-sans);
+  --type-page-title-compact: 800 26px/32px var(--font-sans);
+  --tracking-page-title: -0.015em;
+  --type-app-bar: 700 18px/24px var(--font-sans);
+  --type-card-title: 700 17px/22px var(--font-sans);
+  --type-shop-item: 600 20px/26px var(--font-sans);
+  --type-sheet-title: 700 19px/25px var(--font-sans);
+  --type-body: 400 17px/22px var(--font-sans);
+  --type-button: 600 16px/20px var(--font-sans);
+  --type-secondary: 400 15px/20px var(--font-sans);
+  --type-small: 400 14px/19px var(--font-sans);
+  --type-group-heading: 700 14px/18px var(--font-sans);
+
+  /* Spacing */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --gutter: 16px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius-lg: 10px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --radius-full: 999px;
+
+  /* Layout */
+  --tap-min: 44px;
+  --row-min: 52px;
+  --row-shop: 60px;
+  --app-bar-height: 56px;
+  --navbar-height: 64px;
+  --page-max: 1200px;
+  --content-max: 720px;
+  --library-column: 400px;
+  --master-width: 360px;
+  --settings-max: 960px;
+  --dialog-width: 480px;
+  --stepper-width: 112px;
+  --confirm-width: 340px;
+
+  /* Sizes */
+  --border-width: 1px;
+  --field-height: 48px;
+  --button-height: 44px;
+  --button-height-lg: 52px;
+  --segment-height: 40px;
+  --stepper-circle: 32px;
+  --checkbox-shop: 30px;
+  --icon-size: 22px;
+
+  /* Layers */
+  --z-bar: 10;
+  --z-menu-panel: 20;
+  --z-sheet: 30;
+  --z-popover: 40;
+  --z-toast: 50;
+
+  /* Elevation */
+  --shadow-sheet: 0 -6px 24px rgba(16, 24, 16, 0.1);
+  --shadow-raised: 0 10px 30px rgba(16, 24, 16, 0.16), 0 0 0 1px rgba(16, 24, 16, 0.06);
+  --shadow-popover: 0 10px 30px rgba(16, 24, 16, 0.16), 0 0 0 1px rgba(16, 24, 16, 0.06);
+  --shadow-toast: 0 6px 20px rgba(16, 24, 16, 0.22);
+  --border-raised: none;
+
+  /* Motion */
+  --duration: 150ms;
+  --duration-tick-fill: 80ms;
+  --duration-tick-collapse: 120ms;
+  --duration-highlight: 1000ms;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Colour */
+  --color-page: #0e100e;
+  --color-card: #181b18;
+  --color-bg: #101210;
+  --color-surface: #191c19;
+  --color-surface-2: #262b26;
+  --color-sheet: #1b1e1b;
+  --color-border: #2f352f;
+  --color-control: #7c857c;
+  --color-text: #ecefeb;
+  --color-text-muted: #a7afa6;
+  --color-accent: #4bc97b;
+  --color-on-accent: #05200f;
+  --color-accent-text: #5ed68c;
+  --color-accent-subtle: #173520;
+  --color-danger: #ff8177;
+  --color-danger-fill: #f26a5f;
+  --color-danger-subtle: #3a1916;
+  --color-focus: #8ab4ff;
+  --color-toast-bg: #e9ece8;
+  --color-toast-text: #141714;
+  --color-toast-action: #0d6a30;
+  --color-toast-outline: #c9cec8;
+  --color-on-danger: #200605;
+  --color-scrim: rgba(0, 0, 0, 0.62);
+  --color-disabled-bg: #212521;
+  --color-disabled-text: #5f675f;
+  --color-qr-dark: #000000;
+  --color-qr-light: #ffffff;
+  --color-brand: #12813c;
+  --color-on-brand: #ffffff;
+
+  /* Elevation */
+  --shadow-sheet: none;
+  --shadow-raised: 0 0 0 1px var(--color-border);
+  --shadow-popover: 0 0 0 1px #3a413a, 0 12px 30px rgba(0, 0, 0, 0.5);
+  --shadow-toast: none;
+  --border-raised: 1px solid var(--color-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    /* Colour */
+    --color-page: #0e100e;
+    --color-card: #181b18;
+    --color-bg: #101210;
+    --color-surface: #191c19;
+    --color-surface-2: #262b26;
+    --color-sheet: #1b1e1b;
+    --color-border: #2f352f;
+    --color-control: #7c857c;
+    --color-text: #ecefeb;
+    --color-text-muted: #a7afa6;
+    --color-accent: #4bc97b;
+    --color-on-accent: #05200f;
+    --color-accent-text: #5ed68c;
+    --color-accent-subtle: #173520;
+    --color-danger: #ff8177;
+    --color-danger-fill: #f26a5f;
+    --color-danger-subtle: #3a1916;
+    --color-focus: #8ab4ff;
+    --color-toast-bg: #e9ece8;
+    --color-toast-text: #141714;
+    --color-toast-action: #0d6a30;
+    --color-toast-outline: #c9cec8;
+    --color-on-danger: #200605;
+    --color-scrim: rgba(0, 0, 0, 0.62);
+    --color-disabled-bg: #212521;
+    --color-disabled-text: #5f675f;
+    --color-qr-dark: #000000;
+    --color-qr-light: #ffffff;
+    --color-brand: #12813c;
+    --color-on-brand: #ffffff;
+
+    /* Elevation */
+    --shadow-sheet: none;
+    --shadow-raised: 0 0 0 1px var(--color-border);
+    --shadow-popover: 0 0 0 1px #3a413a, 0 12px 30px rgba(0, 0, 0, 0.5);
+    --shadow-toast: none;
+    --border-raised: 1px solid var(--color-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+    --duration-tick-fill: 0ms;
+    --duration-tick-collapse: 0ms;
+    --duration-highlight: 0ms;
+  }
+}
