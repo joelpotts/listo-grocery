@@ -1,0 +1,46 @@
+{
+  "app": "listo",
+  "kind": "backup",
+  "v": 1,
+  "exportedAt": 1765450800000,
+  "appVersion": "0.0.0",
+  "data": {
+    "sections": [
+      { "id": "sec-breakfast", "name": "Breakfast", "order": 0, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "sec-dinner", "name": "Dinner", "note": "Weeknight meals", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "sec-cleaning", "name": "Cleaning", "order": 2, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "sec-empty", "name": "Garden", "order": 3, "createdAt": 1765450800000, "updatedAt": 1765450800000 }
+    ],
+    "subsections": [
+      { "id": "sub-risotto", "sectionId": "sec-dinner", "name": "Risotto", "order": 0, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "sub-pasta", "sectionId": "sec-dinner", "name": "Pasta", "note": "Serves four", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 }
+    ],
+    "items": [
+      { "id": "it-oats", "sectionId": "sec-breakfast", "subsectionId": null, "name": "Oats", "order": 0, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-peanut", "sectionId": "sec-breakfast", "subsectionId": null, "name": "Peanut butter", "note": "Crunchy", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-creme", "sectionId": "sec-breakfast", "subsectionId": null, "name": "Crème fraîche", "order": 2, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-rice", "sectionId": "sec-dinner", "subsectionId": "sub-risotto", "name": "Rice", "note": "Arborio", "order": 0, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-stock", "sectionId": "sec-dinner", "subsectionId": "sub-risotto", "name": "Chicken stock", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-parm-r", "sectionId": "sec-dinner", "subsectionId": "sub-risotto", "name": "Parmesan", "order": 2, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-spaghetti", "sectionId": "sec-dinner", "subsectionId": "sub-pasta", "name": "Spaghetti", "order": 0, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-parm-p", "sectionId": "sec-dinner", "subsectionId": "sub-pasta", "name": "Parmesan", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-tablets", "sectionId": "sec-cleaning", "subsectionId": null, "name": "Dishwasher tablets", "order": 0, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "it-sponges", "sectionId": "sec-cleaning", "subsectionId": null, "name": "Sponges 🧽", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 }
+    ],
+    "lists": [
+      { "id": "list-active", "name": "Shopping 9 Dec", "status": "active", "order": 0, "createdAt": 1765278000000, "updatedAt": 1765450800000 },
+      { "id": "list-empty", "name": "Party", "status": "active", "order": 1, "createdAt": 1765450800000, "updatedAt": 1765450800000 },
+      { "id": "list-archived", "name": "Shopping 2 Dec", "status": "archived", "order": 0, "createdAt": 1764673200000, "updatedAt": 1764759600000, "archivedAt": 1764759600000 }
+    ],
+    "listItems": [
+      { "id": "li-rice", "listId": "list-active", "name": "Rice", "nameKey": "rice", "note": "Arborio", "quantity": 1, "checked": false, "sources": [{ "sectionName": "Dinner", "subsectionName": "Risotto" }], "order": 0, "createdAt": 1765278000000, "updatedAt": 1765278000000 },
+      { "id": "li-stock", "listId": "list-active", "name": "Chicken stock", "nameKey": "chicken stock", "quantity": 1, "checked": true, "checkedAt": 1765450000000, "sources": [{ "sectionName": "Dinner", "subsectionName": "Risotto" }], "order": 1, "createdAt": 1765278000000, "updatedAt": 1765450000000 },
+      { "id": "li-parm", "listId": "list-active", "name": "Parmesan", "nameKey": "parmesan", "quantity": 2, "checked": false, "sources": [{ "sectionName": "Dinner", "subsectionName": "Risotto" }, { "sectionName": "Dinner", "subsectionName": "Pasta" }], "order": 2, "createdAt": 1765278000000, "updatedAt": 1765278000000 },
+      { "id": "li-oats", "listId": "list-active", "name": "Oats", "nameKey": "oats", "quantity": 1, "checked": false, "sources": [{ "sectionName": "Breakfast" }], "order": 3, "createdAt": 1765278000000, "updatedAt": 1765278000000 },
+      { "id": "li-old", "listId": "list-active", "name": "Lemons", "nameKey": "lemons", "quantity": 3, "checked": false, "sources": [{ "sectionName": "Fruit/Veg" }], "order": 4, "createdAt": 1765278000000, "updatedAt": 1765278000000 },
+      { "id": "li-batteries", "listId": "list-active", "name": "Batteries", "nameKey": "batteries", "note": "AA, for the remote control in the living room which keeps running out", "quantity": 1, "checked": false, "sources": [], "order": 5, "createdAt": 1765278000000, "updatedAt": 1765278000000 },
+      { "id": "li-arch-milk", "listId": "list-archived", "name": "Milk", "nameKey": "milk", "quantity": 2, "checked": true, "checkedAt": 1764759000000, "sources": [], "order": 0, "createdAt": 1764673200000, "updatedAt": 1764759000000 },
+      { "id": "li-arch-bread", "listId": "list-archived", "name": "Bread", "nameKey": "bread", "quantity": 1, "checked": false, "sources": [{ "sectionName": "Breakfast" }], "order": 1, "createdAt": 1764673200000, "updatedAt": 1764673200000 }
+    ]
+  }
+}
