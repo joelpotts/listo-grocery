@@ -1,0 +1,29 @@
+# Listo
+
+Listo is an offline-first Progressive Web App for building shopping lists from reusable, pre-made sections, with no accounts and no backend: all data lives on the device in IndexedDB.
+
+## Requirements
+
+Node 24
+
+## Setup
+
+`npm ci`, then `npm run setup:e2e` once for the Playwright browsers.
+
+## Scripts
+
+| Script      | Command                                          |
+| ----------- | ------------------------------------------------ |
+| `dev`       | `vite`                                           |
+| `build`     | `vue-tsc --noEmit && vite build`                 |
+| `preview`   | `vite preview` (port from `PORT`, default 4173)  |
+| `lint`      | `eslint src tests && prettier --check .`         |
+| `format`    | `prettier --write .`                             |
+| `typecheck` | `vue-tsc --noEmit`                               |
+| `test`      | `vitest run`                                     |
+| `test:e2e`  | `playwright test`                                |
+| `setup:e2e` | `playwright install --with-deps chromium webkit` |
+
+## Decisions
+
+- LST-01: Dependencies are pinned to exact versions (.npmrc save-exact).
