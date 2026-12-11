@@ -38,6 +38,12 @@ export const copy = {
     `Cancelled. ${name} is back at position ${position} of ${total}.`,
   decreaseQuantity: (name: string): string => `Decrease quantity of ${name}`,
   increaseQuantity: (name: string): string => `Increase quantity of ${name}`,
+  menu: 'Menu',
+  closeMenu: 'Close menu',
+  navLists: 'Lists',
+  navLibrary: 'Library',
+  navImport: 'Import',
+  navSettings: 'Settings',
 
   // --- Library ---
   sectionMissing: 'This section no longer exists.',
