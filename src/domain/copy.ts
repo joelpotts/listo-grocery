@@ -49,6 +49,10 @@ export const copy = {
   // --- Sharing ---
 
   // --- Import ---
+  importUnreadable: "This code couldn't be read. Ask for a new one.",
+  importNewerVersion:
+    'This was shared from a newer version of Listo. Update the app and try again.',
+  importTooLarge: 'This code is too large to import.',
 
   // --- Backup ---
 
