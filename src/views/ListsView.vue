@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { nameOfApp } from '@/appInfo';
+import PageHeader from '@/components/PageHeader.vue';
 </script>
 
 <template>
-  <h1>{{ nameOfApp }}</h1>
+  <PageHeader title="Lists" />
 </template>

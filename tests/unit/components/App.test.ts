@@ -1,20 +1,30 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import App from '@/App.vue';
 import { routes } from '@/router';
+import { mockViewport } from './mockMatchMedia';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('App', () => {
-  it('renders the Listo heading on the home route', async () => {
+  it('renders the Lists heading on the home route', async () => {
+    mockViewport(390);
     const router = createRouter({ history: createMemoryHistory(), routes });
     await router.push('/');
     await router.isReady();
 
-    const wrapper = mount(App, { global: { plugins: [router] } });
-    await router.isReady();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    const wrapper = mount(App, {
+      global: { plugins: [createPinia(), router] },
+      attachTo: document.body,
+    });
+    await flushPromises();
 
-    expect(wrapper.find('h1').text()).toBe('Listo');
+    expect(wrapper.get('h1').text()).toBe('Lists');
+    wrapper.unmount();
   });
 });

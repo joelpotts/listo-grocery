@@ -26,6 +26,12 @@ export const copy = {
   back: 'Back',
   charCount: (count: number, max: number): string => `${count} / ${max}`,
   moreActionsFor: (name: string): string => `More actions for ${name}`,
+  menu: 'Menu',
+  closeMenu: 'Close menu',
+  navLists: 'Lists',
+  navLibrary: 'Library',
+  navImport: 'Import',
+  navSettings: 'Settings',
 
   // --- Library ---
   sectionMissing: 'This section no longer exists.',

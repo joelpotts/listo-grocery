@@ -1,7 +1,7 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import AppShell from '@/components/AppShell.vue';
+</script>
 
 <template>
-  <main>
-    <RouterView />
-  </main>
+  <AppShell />
 </template>
