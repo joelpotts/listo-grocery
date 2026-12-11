@@ -362,8 +362,8 @@ export async function addAdHocItem(listId: ID, name: string): Promise<Result<Add
   return noteIfAdded(result);
 }
 
-/** The source for a library item: its section's and subsection's current names (PLAN §6.3). */
-async function currentSourceOf(itemId: ID): Promise<IncomingItem | null> {
+/** A library item as an add: its name, note and a source with the current section and subsection names (PLAN §6.3). */
+async function incomingFromLibrary(itemId: ID): Promise<IncomingItem | null> {
   const item = await db.items.get(itemId);
   const section = item && (await db.sections.get(item.sectionId));
   if (item === undefined || section === undefined) {
@@ -387,7 +387,7 @@ async function currentSourceOf(itemId: ID): Promise<IncomingItem | null> {
 export async function addLibraryItem(listId: ID, libraryItemId: ID): Promise<Result<AddResult>> {
   const result = await db.transaction('rw', ADD_TABLES, async (): Promise<Result<AddResult>> => {
     const list = await db.lists.get(listId);
-    const incoming = await currentSourceOf(libraryItemId);
+    const incoming = await incomingFromLibrary(libraryItemId);
     if (list === undefined || incoming === null) {
       return notFound();
     }
