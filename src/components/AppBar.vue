@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AppLogo from '@/components/AppLogo.vue';
@@ -13,6 +13,7 @@ const router = useRouter();
 const pageHeader = usePageHeaderStore();
 const isMenuOpen = ref(false);
 const menuId = useId();
+const menuButton = useTemplateRef<InstanceType<typeof IconButton>>('menuButton');
 
 const back = computed(() => pageHeader.activeBack);
 
@@ -23,6 +24,17 @@ function handleBack(): void {
   } else {
     onBack?.();
   }
+}
+
+function focusMenuButton(): void {
+  const element: unknown = menuButton.value?.$el;
+  if (element instanceof HTMLElement) {
+    element.focus();
+  }
+}
+
+function handleMenuEscape(): void {
+  void nextTick(focusMenuButton);
 }
 
 function toggleMenu(): void {
@@ -40,6 +52,7 @@ function toggleMenu(): void {
       <div id="app-bar-title" class="app-bar__title"></div>
       <div id="app-bar-actions" class="app-bar__actions"></div>
       <IconButton
+        ref="menuButton"
         :icon="isMenuOpen ? 'close' : 'menu'"
         :label="isMenuOpen ? copy.closeMenu : copy.menu"
         :expanded="isMenuOpen"
@@ -47,7 +60,7 @@ function toggleMenu(): void {
         @click="toggleMenu"
       />
     </div>
-    <NavMenu :id="menuId" v-model:open="isMenuOpen" />
+    <NavMenu :id="menuId" v-model:open="isMenuOpen" @escape="handleMenuEscape" />
   </header>
 </template>
 

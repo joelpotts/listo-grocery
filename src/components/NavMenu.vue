@@ -13,6 +13,7 @@ interface Props {
 
 const { id } = defineProps<Props>();
 const open = defineModel<boolean>('open', { required: true });
+const emit = defineEmits<{ escape: [] }>();
 
 const route = useRoute();
 const panel = ref<HTMLElement | null>(null);
@@ -21,8 +22,21 @@ function close(): void {
   open.value = false;
 }
 
+function handleEscape(): void {
+  close();
+  emit('escape');
+}
+
 // PLAN §7.1: a layer in the shared stack (Escape for the top layer, shared scroll lock), no focus trap.
-useLayer({ open, panel, onEscape: close, trapFocus: false, lockScroll: true });
+// The parent returns focus to the Menu button on Escape: Safari doesn't focus a button on click.
+useLayer({
+  open,
+  panel,
+  onEscape: handleEscape,
+  trapFocus: false,
+  lockScroll: true,
+  restoreFocus: false,
+});
 
 function focusFirstItem(): void {
   panel.value?.querySelector<HTMLElement>('a')?.focus();
