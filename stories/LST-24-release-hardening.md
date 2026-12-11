@@ -35,7 +35,7 @@ Prove the whole app meets PLAN §15 before release: every E2E journey passes on 
 - Every spec imports `test` from LST-23's `tests/e2e/fixtures.ts`, so every journey fails on a console error, a `securitypolicyviolation` or a request to another origin (PLAN §14.1, §14.3).
 
 ### 2. Accessibility (journey 12, axe part)
-`tests/e2e/a11y.spec.ts` with `@axe-core/playwright` (dev dependency, added here), tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`. Fails on any violation with impact `serious` or `critical`. Data: `seedDatabase(page, sampleBackup.data)` (LST-10 `tests/e2e/helpers/seed.ts`) with `.claude/skills/run-app/fixtures/sample-backup.json` at the start of each test; clock fixed at 2026-12-09 12:00. Scan, in light and in dark (`page.emulateMedia({ colorScheme })`), on the Desktop Chrome and Pixel 7 projects:
+`tests/e2e/a11y.spec.ts` with `@axe-core/playwright` (dev dependency, already installed and pinned on `main` after LST-02/LST-08; don't add it again), tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`. Fails on any violation with impact `serious` or `critical`. Data: `seedDatabase(page, sampleBackup.data)` (LST-10 `tests/e2e/helpers/seed.ts`) with `.claude/skills/run-app/fixtures/sample-backup.json` at the start of each test; clock fixed at 2026-12-09 12:00. Scan, in light and in dark (`page.emulateMedia({ colorScheme })`), on the Desktop Chrome and Pixel 7 projects:
 
 | View | Route / state |
 |---|---|
