@@ -1,6 +1,17 @@
+import { now } from '@/db/clock';
 import { createItem, createSection, createSubsection } from '@/db/libraryRepo';
+import { db } from '@/db/schema';
 import { PATH_SEPARATOR } from '@/domain/format';
-import type { LibraryItem, Result, Section, Subsection } from '@/domain/types';
+import { nameKey } from '@/domain/normalize';
+import type {
+  ItemSource,
+  LibraryItem,
+  ListItem,
+  Result,
+  Section,
+  ShoppingList,
+  Subsection,
+} from '@/domain/types';
 
 /** A string[] is a section's direct items; an object maps subsection names to items ('' = direct). */
 export type LibrarySeed = Record<string, string[] | Record<string, string[]>>;
@@ -42,4 +53,67 @@ export async function seedLibrary(seed: LibrarySeed): Promise<SeededLibrary> {
     }
   }
   return library;
+}
+
+/** One list item for `seedList`; omitted fields get the repo defaults. */
+export interface ListItemSeed {
+  name: string;
+  note?: string;
+  quantity?: number;
+  checked?: boolean;
+  sources?: ItemSource[];
+}
+
+/**
+ * Writes a list and its items straight to the database in one transaction, so tests can make
+ * archived lists and ticked items. Does not call `noteFirstData`. Throws on a duplicate item name.
+ */
+export async function seedList(
+  name: string,
+  items: ListItemSeed[],
+  opts: { status?: 'active' | 'archived' } = {},
+): Promise<{ list: ShoppingList; items: ListItem[] }> {
+  const status = opts.status ?? 'active';
+  const time = now();
+  return db.transaction('rw', [db.lists, db.listItems], async () => {
+    const siblings = await db.lists.where('status').equals(status).toArray();
+    const list: ShoppingList = {
+      id: crypto.randomUUID(),
+      name,
+      status,
+      order: siblings.reduce((max, sibling) => Math.max(max, sibling.order), -1) + 1,
+      createdAt: time,
+      updatedAt: time,
+      ...(status === 'archived' ? { archivedAt: time } : {}),
+    };
+    const listItems = items.map((seed, order) => seededItem(list.id, seed, order, time));
+    const keys = new Set<string>();
+    for (const item of listItems) {
+      if (keys.has(item.nameKey)) {
+        throw new Error(`seedList: duplicate item ${item.name}`);
+      }
+      keys.add(item.nameKey);
+    }
+    await db.lists.add(list);
+    await db.listItems.bulkAdd(listItems);
+    return { list, items: listItems };
+  });
+}
+
+function seededItem(listId: string, seed: ListItemSeed, order: number, time: number): ListItem {
+  const isChecked = seed.checked ?? false;
+  return {
+    id: crypto.randomUUID(),
+    listId,
+    name: seed.name,
+    nameKey: nameKey(seed.name),
+    ...(seed.note === undefined ? {} : { note: seed.note }),
+    quantity: seed.quantity ?? 1,
+    checked: isChecked,
+    ...(isChecked ? { checkedAt: time } : {}),
+    sources: seed.sources ?? [],
+    order,
+    createdAt: time,
+    updatedAt: time,
+  };
 }
