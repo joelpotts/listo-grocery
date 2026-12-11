@@ -101,6 +101,12 @@ Limits come from `MIN_QUANTITY` / `MAX_QUANTITY` in `src/domain/validation.ts` (
 - `IconButton` (with `circle`), `RowMenu`, `CollapsibleRow` (`leading` slot): LST-04. `AppIcon` (`drag-handle`, `add`, `remove`), tokens `--stepper-width`, `--stepper-circle`, `--border-width`, `--shadow-raised`, `--border-raised`: LST-02. `copy`, `MIN_QUANTITY`, `MAX_QUANTITY`: LST-07.
 - Add `vuedraggable` (4.x, the `next` tag, exact version) to `dependencies` (PLAN §4.1 allows it).
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - Calling repos and the rows that use these components (LST-10, LST-11, LST-12, LST-13).
 - Removing an item at quantity 1 (PLAN §8.7: − stays disabled; removing is Delete in the edit sheet).

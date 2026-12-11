@@ -88,6 +88,12 @@ Reuse `deletedToast(name)` from LST-07. LST-13 and LST-26 reuse `deleteListConfi
 - Planned in LST-04, LST-05, LST-06, LST-07: `AppButton` (with `to`), `RowMenu`, `ConfirmDialog`, `EmptyState`; `useUndo().offer(snapshot, message)`, `useToast().show({ message, action?, durationMs? })`; `DragList` (`layout`, `itemName`), `DragHandle`; `copy`, `deletedToast`, `formatItemCount`; `fixedClock` (`tests/unit/helpers/db.ts`).
 - Sample data for `run-app`: `.claude/skills/run-app/fixtures/sample-backup.json` (ids `list-active`, `list-empty`, `list-archived`).
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - Build mode and its name editing: LST-13.
 - Shopping mode: LST-15.

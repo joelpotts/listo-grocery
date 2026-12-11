@@ -126,6 +126,12 @@ export function useDeleteSection(): {
 - Planned in LST-06: `DragList`.
 - Planned in LST-07: `useLiveQuery`, `copy`, `formatItemCount`.
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - The section screen itself (detail content, subsections, items): LST-11.
 - The Share menu item and share sheet: LST-18.

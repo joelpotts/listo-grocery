@@ -134,6 +134,12 @@ interface Props {
 - `src/router.ts` exports `routes` (array of `RouteRecordRaw`) and `router` (`createWebHistory()`); `App.test.ts` builds its own router from `routes` with `createMemoryHistory()` and waits one tick after `router.isReady()` for the lazy view.
 - `tsconfig.json` maps `"@/*": ["./src/*"]` (TypeScript 6 needs the `./`). `vitest.config.ts` imports `./vite.config.ts` with the extension and uses the `verbose` reporter so the `unit` / `dom` project names show.
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - Real view content (LST-10 onwards), the library master-detail layout (LST-10), toasts (LST-05), the PWA (LST-22).
 - Changes to LST-04's kit components; if one is missing something, note it in the report instead of building a one-off.

@@ -152,6 +152,12 @@ Extend `tests/e2e/helpers/library.ts` (LST-10) with `addSubsection(page, section
 - Planned in LST-03, LST-04, LST-05, LST-06, LST-07: `PageHeader`, `BottomBar`, `MissingState`, `useBreakpoints`; `AddItemInput`, `CollapsibleRow` (slots `leading`, `summary`, `actions`, `default`), `RowMenu`, `AppSheet`, `ConfirmDialog`, `TextField`, `TextArea`, `EmptyState`; `useUndo`; `DragList`, `DragHandle`; `copy`, `deletedToast`, `formatItemCount`, `sourcePath`.
 - Sample data for `run-app`: `.claude/skills/run-app/fixtures/sample-backup.json` (ids `sec-dinner`, `sec-empty`, `sub-risotto`, `sub-pasta`).
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - Moving a subsection to another section (PLAN §3.2).
 - Share items in the menus: LST-18.

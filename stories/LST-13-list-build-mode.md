@@ -118,6 +118,12 @@ Reuse, don't redefine: `listMeta`, `duplicatedToast`, `deleteListConfirm`, `list
 - Planned in LST-07: `formatItemCount`, `sourceLine`, `sourcePath`, `copy`, `deletedToast`, `metaRepo`.
 - Planned in LST-12: `copy.listMeta`, `duplicatedToast`, `deleteListConfirm`, `listArchived`; `tests/e2e/helpers/lists.ts` `createList(page)` (presses Escape, returns the name); New list and Duplicate set `history.state.editName`.
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - The picker, the "Add from library" buttons, the library column and its toast anchor (LST-14). Shopping mode (LST-15). Share menu item and the desktop Share button (LST-18). The archived read-only view (LST-26).
 - Don't create UI kit look-alikes; a missing variant goes into the owning component (note it in the report).

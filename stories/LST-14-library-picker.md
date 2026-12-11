@@ -101,6 +101,12 @@ Reuse, don't redefine: `addedToast`, `mergedToast`, "+1", `useMergeToast` (LST-1
 - LST-08 / LST-09 (PLAN §6.1–6.3): `getLibraryTree`, `getListItems`, `addLibraryItem`, `addSubsection`, `changeQuantity`.
 - LST-03 / LST-04 / LST-05 / LST-07: `useBreakpoints`; `AppSheet` (`fullScreen`), `CollapsibleRow`, `IconButton`, `AppButton` (with `to`); `useToast`; `copy`, `searchKey`, `nameKey`, `sourcePath`, `formatItemCount`.
 
+### As built in LST-04 (read before starting)
+- The basics exist in `src/components/` with the props in `.claude/skills/ui-components/reference/catalogue.md` (now marked "exists"). Notable: `AppButton` defaults to `variant: 'secondary'` (pass `primary` for the main action) and has `neutral`, `pressed` and `to`; `IconButton` has `expanded`, `pressed`, `circle`; `ConfirmDialog` has `confirmDisabled` and a default slot.
+- Overlays use `useLayer({ open, panel, onEscape, trapFocus?, lockScroll?, restoreFocus? })` from `src/composables/useLayer.ts` (one Escape handler for the stack, counted scroll lock, focus restore). With `trapFocus` it focuses the first `[autofocus]` element in the panel, else the first tabbable one. `useMediaQuery(query)` is in `src/composables/useMediaQuery.ts`.
+- `CollapsibleRow` has no `label` prop: its toggle's accessible name is the visible `summary` text (WCAG 2.5.3), so put the name first in `summary`.
+- Component tests that mock `matchMedia` can reuse `tests/unit/components/mockMatchMedia.ts`.
+
 ### Out of scope
 - Adding to archived lists: there is no picker on the read-only view.
 - Editing the library from the picker.
