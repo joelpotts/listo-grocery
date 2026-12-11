@@ -4,8 +4,8 @@
 
 | Size | Meaning | Listo examples (PLAN §17.2) |
 |---|---|---|
-| **S** | One focused module or component, well specified, little ambiguity. About ½ day, or one short agent session. 1–2 commits. | LST-05 toast/undo, LST-23 `vercel.json`, LST-25 README |
-| **M** | Several files, or a component plus its tests, with some design decisions inside a clear spec. About 1–2 days. 2–4 commits. | LST-01 scaffold, LST-06 drag list (keyboard) + stepper, LST-07 data foundation, LST-08 `libraryRepo`, LST-10 library screen, LST-16 share codec, LST-22 PWA |
+| **S** | One focused module or component, well specified, little ambiguity. About ½ day, or one short agent session. 1–2 commits. | LST-23 `vercel.json`, LST-25 README |
+| **M** | Several files, or a component plus its tests, with some design decisions inside a clear spec. About 1–2 days. 2–4 commits. | LST-01 scaffold, LST-05 toast/undo (+ undo name-clash check, D15), LST-06 drag list (keyboard) + stepper, LST-07 data foundation, LST-08 `libraryRepo`, LST-10 library screen, LST-16 share codec, LST-22 PWA |
 | **L** | Cross-cutting or correctness-heavy work with many interacting parts, real uncertainty, or a big screen with many states. About 3–5 days. 4+ commits with checkpoints. | LST-09 lists repo + merge rules, LST-11 section screen, LST-13 build mode, LST-17 importer, LST-19 import page |
 | bigger | Split it (PLAN §17.1 ownership rules, layers, or checkpoints). | — |
 

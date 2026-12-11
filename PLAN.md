@@ -61,6 +61,7 @@ These decisions fill gaps in the specification. They are binding and are repeate
 | D12 | Navigation and wide layouts (design v2) | The owner had the design rebuilt as a platform-neutral web app. Adopted: **no bottom tab bar and no sidebar**. Below 768 px a 56 px **app bar** with a **Menu** button that expands a panel (Lists, Library, Import, Settings); from 768 px a 64 px **top navbar**; primary actions stay in a bottom bar on phones. From 1024 px pages are up to 1200 px wide and use multiple columns: Lists as a 3-column card grid, List build with a library column beside it, Library as master-detail, Import options side by side, Settings in two columns. Row menus are popovers on every size. Applied by the planner from the redesign; the owner may revert. | §7.1, §8.1, §8.3, §8.6 |
 | D13 | Settled while writing the stories | **Sort A–Z shows no toast** (sections, a section's items, a subsection's items). Subsection import with "New section…" creates the section **only when the import is confirmed** (PLAN contract, not the design's sheet). New wording for import toasts, delete toasts, missing-page buttons, keyboard-drag announcements and the picker's on-list label (§13.4). The backlog is 28 stories (§17.2). | §7.2, §7.3, §9.6, §13.4, §17 |
 | D14 | Settled while reviewing the stories | Editing a library item with a new name **and** a new Move to… target saves both in one transaction or nothing (`moveItem(id, target, input?)`, §6.2). Backup Merge keeps the ticked state of active lists it adds (§10.5). Further derived wording in §13.4. | §6.2, §10.5, §13.4 |
+| D15 | Undo conflicts (2026-12-11, LST-09 review) | Undo never creates a second record with a name that is now taken: if a restored section, subsection, library item or list item has the `nameKey` of another record in the same scope (all sections; the subsections of its section; the items of its container; the items of its list), the restore is refused, nothing changes and the toast says "Couldn't undo that.". Records the snapshot itself removes don't count. A restored record may share an `order` value with one created meanwhile; every read sorts by `order`, then `createdAt`, so the restored record comes back at its old place. | §6.5 |
 
 ### 2.2 Decided by the planner (small gaps, owner may override)
 
@@ -87,7 +88,7 @@ These decisions fill gaps in the specification. They are binding and are repeate
 | P19 | Toast durations | Every toast with an action (Undo or +1) stays 5 s; toasts without an action 3 s. | §8.1 |
 | P20 | Shopping an empty list | `/lists/:id/shop` for a list with no items redirects to `/lists/:id` (Start shopping is disabled there anyway). | §7.6 |
 | P21 | Merges that change nothing | A merge writes a record (and its `updatedAt`) only when something besides `updatedAt` changes, so re-merging the same data leaves tables deep-equal (P8). | §5.3 |
-| P22 | Limits and sizes | "10 MB" means 10,485,760 bytes of UTF-8; the 2,000-item cap counts raw entries before empty names are dropped or duplicates collapse. Adding to an archived list returns `invalid`. | §9.3, §9.5 |
+| P22 | Limits and sizes | "10 MB" means 10,485,760 bytes of UTF-8; the 2,000-item cap counts raw entries before empty names are dropped or duplicates collapse. Adding to an archived list returns `invalid`; reordering its items throws and deleting one of its items returns the empty snapshot (an archived list is read-only). | §9.3, §9.5, §7.8 |
 | P23 | Tooling packages | Dev-only packages needed to run the listed tools are allowed (`@vue/tsconfig`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-vue`, `@vue/eslint-config-typescript`, `eslint-config-prettier`, `globals`, `@types/node`). Browsers for E2E come from `npx playwright install --with-deps` (`npm run setup:e2e`). | §4.1 |
 | P24 | Navigate first | An action that removes or archives the record the current view shows navigates away first, then writes, then offers Undo (no "no longer exists" flash). | §7.10 |
 
@@ -486,7 +487,7 @@ interface Snapshot {
 }
 restoreSnapshot(s: Snapshot): Promise<void>; // one transaction across all touched tables
 ```
-Delete, archive (§7.10, D2), move (D2) and import Replace (§9.6) all return a `Snapshot`. Restoring puts back the exact records (same IDs, order values and timestamps).
+Delete, archive (§7.10, D2), move (D2) and import Replace (§9.6) all return a `Snapshot`. Restoring puts back the exact records (same IDs, order values and timestamps). It is refused (rejects, nothing written) when a restored record's name is now taken in its scope (D15). Reads sort siblings by `order`, then `createdAt`, so a restored record that shares an `order` with a newer one comes first (D15).
 
 ---
 
@@ -1141,7 +1142,7 @@ Sizes: S ≈ ½ day, M ≈ 1–2 days, L ≈ 3–5 days. Model tiers: **Top = Op
 | LST-02 | Design tokens, base CSS, theme (`useTheme`, `theme-init.js`, meta + localStorage), icon set | M0 | M | Mid | LST-01, LST-07 | §8.1, §8.2, §12.3 | — |
 | LST-03 | App shell, router with all routes and placeholder views, `AppBar` + `NavMenu` + `NavBar` + `BottomBar`, `PageHeader` (app bar on phones, in-page from 768 px), breakpoints, safe areas, not-found | M0 | M | Mid | LST-02, LST-04 | §7.1, §8.1, D12 | nav |
 | LST-04 | Shared UI kit: buttons, icon button, text fields, `AddItemInput`, `AppSheet`, `ConfirmDialog`, `TypedConfirmDialog`, `RowMenu`, `SegmentedControl`, `CollapsibleRow`, `EmptyState`, `AppBanner` | M0 | M | Mid | LST-02 | §8.3, §8.5 | — |
-| LST-05 | Toast host, `useToast`, `useUndo` (snapshot-based) | M0 | S | Mid | LST-04, LST-07 | §7.10, §6.5 | — |
+| LST-05 | Toast host, `useToast`, `useUndo` (snapshot-based), undo name-clash check (D15) | M0 | M | Mid | LST-04, LST-07, LST-08, LST-09 | §7.10, §6.5, D15 | — |
 | LST-06 | `DragList` (vuedraggable, handles, touch/mouse, keyboard with announcements, Move up/down helpers) and `QuantityStepper` | M0 | M | Mid | LST-04 | §8.3 | — |
 | LST-07 | Data foundation: model types, Dexie schema, `Result`, `normalize`, `validation`, `naming`, `format`, `copy.ts`, `metaRepo`, `useLiveQuery`, snapshots | M1 Data | M | Mid | LST-01 | §5, §6.1, §6.4, §6.5, §13 | — |
 | LST-08 | `libraryRepo`: CRUD, validation, cascade deletes, reorder, sorts (D8), move (P15), counts, persist on first data | M1 | M | Mid | LST-07 | §5.3, §6.2 | — |
@@ -1166,7 +1167,7 @@ Sizes: S ≈ ½ day, M ≈ 1–2 days, L ≈ 3–5 days. Model tiers: **Top = Op
 | LST-27 | QR scanning: camera scanner and QR image upload on the Import page | M4 | M | Mid | LST-19 | §9.7 | 11 |
 | LST-28 | Backup import UI: preview on `/import`, Replace all confirm with auto-backup, Merge, Settings "Import backup" | M5 | M | Mid | LST-19, LST-20, LST-21 | §10.3–§10.5 | backup |
 
-**Totals:** 28 stories (D13): 3 S, 20 M, 5 L. Top tier 3 (LST-09, LST-17, LST-20), Mid 24, Small 1. Story files: `stories/` (index in `stories/README.md`).
+**Totals:** 28 stories (D13): 2 S, 21 M, 5 L. Top tier 3 (LST-09, LST-17, LST-20), Mid 24, Small 1. Story files: `stories/` (index in `stories/README.md`).
 
 ### 17.3 Dependency graph
 
@@ -1176,7 +1177,7 @@ flowchart TD
   L07 --> L02[LST-02 tokens/theme] --> L04[LST-04 UI kit] --> L06[LST-06 drag/stepper]
   L04 --> L03[LST-03 shell/router]
   L07 --> L08[LST-08 libraryRepo] --> L09[LST-09 listsRepo/merge]
-  L04 & L07 --> L05[LST-05 toast/undo]
+  L04 & L07 & L09 --> L05[LST-05 toast/undo]
   L03 & L04 & L05 & L06 & L08 --> L10[LST-10 library screen] --> L11[LST-11 section screen]
   L03 & L04 & L05 & L06 & L09 --> L12[LST-12 lists screen] --> L13[LST-13 build mode]
   L13 & L11 --> L14[LST-14 picker]
@@ -1193,7 +1194,7 @@ flowchart TD
 ```
 
 ### 17.4 Suggested parallel tracks
-- After LST-01 → LST-07: **Track UI base** LST-02 → LST-04 → LST-03, LST-06; **Track data** LST-08 → LST-09; LST-05 when LST-04 is done.
+- After LST-01 → LST-07: **Track UI base** LST-02 → LST-04 → LST-03, LST-06; **Track data** LST-08 → LST-09; LST-05 when LST-04 and LST-09 are done.
 - Then **Library UI** (LST-10 → LST-11), **Lists UI** (LST-12 → LST-13 → LST-15, LST-26) and **Sharing core** (LST-16 → LST-17 → LST-20) in parallel; LST-22 → LST-23 any time after LST-03.
 - Then LST-14, LST-18 → LST-19 → LST-27, LST-21 → LST-28; finally LST-24 → LST-25.
 

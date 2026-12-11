@@ -55,7 +55,7 @@ Story files are written but **not yet reviewed** (left uncommitted for the owner
 | [LST-02](LST-02-tokens-theme-icons.md) | Design tokens, base CSS, theme and icons | M0 Foundation | M | Sonnet 5.5 | LST-01, LST-07 |
 | [LST-03](LST-03-shell-router-navigation.md) | App shell, router and navigation | M0 Foundation | M | Sonnet 5.5 | LST-02, LST-04 |
 | [LST-04](LST-04-shared-ui-kit.md) | Shared UI kit | M0 Foundation | M | Sonnet 5.5 | LST-02 |
-| [LST-05](LST-05-toasts-and-undo.md) | Toasts and undo | M0 Foundation | S | Sonnet 5.5 | LST-04, LST-07 |
+| [LST-05](LST-05-toasts-and-undo.md) | Toasts and undo | M0 Foundation | M | Sonnet 5.5 | LST-04, LST-07, LST-08, LST-09 |
 | [LST-06](LST-06-drag-list-and-stepper.md) | Drag list and quantity stepper | M0 Foundation | M | Sonnet 5.5 | LST-04 |
 | [LST-07](LST-07-data-foundation.md) | Data foundation | M1 Data | M | Sonnet 5.5 | LST-01 |
 | [LST-08](LST-08-library-repo.md) | Library repository | M1 Data | M | Sonnet 5.5 | LST-07 |
@@ -80,7 +80,7 @@ Story files are written but **not yet reviewed** (left uncommitted for the owner
 | [LST-27](LST-27-qr-scanning.md) | QR scanning: camera and image upload | M4 Sharing | M | Sonnet 5.5 | LST-19 |
 | [LST-28](LST-28-backup-import-ui.md) | Backup import UI | M5 Backup | M | Sonnet 5.5 | LST-19, LST-20, LST-21 |
 
-**Totals:** 28 stories: 3 S, 20 M, 5 L. Opus 5.5: 3 (LST-09, LST-17, LST-20); Sonnet 5.5: 24; Haiku 5.5: 1 (LST-25).
+**Totals:** 28 stories: 2 S, 21 M, 5 L. Opus 5.5: 3 (LST-09, LST-17, LST-20); Sonnet 5.5: 24; Haiku 5.5: 1 (LST-25).
 
 ## Dependency graph and parallel tracks
 
