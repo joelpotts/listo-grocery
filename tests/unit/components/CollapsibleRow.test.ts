@@ -5,10 +5,10 @@ import CollapsibleRow from '@/components/CollapsibleRow.vue';
 
 function mountRow(expanded: boolean): ReturnType<typeof mount> {
   return mount(CollapsibleRow, {
-    props: { expanded, label: 'Risotto' },
+    props: { expanded },
     slots: {
       leading: '<button class="handle">Reorder Risotto</button>',
-      summary: '<span class="name">Risotto</span>',
+      summary: '<span class="name">Risotto</span> <span class="count">3 items</span>',
       actions: '<button class="more">More</button>',
       default: '<p class="content">Rice</p>',
     },
@@ -20,7 +20,8 @@ describe('CollapsibleRow', () => {
     const wrapper = mountRow(true);
     const toggle = wrapper.get('.collapsible-row__toggle');
 
-    expect(toggle.attributes('aria-label')).toBe('Risotto');
+    expect(toggle.attributes('aria-label')).toBeUndefined();
+    expect(toggle.text()).toBe('Risotto 3 items');
     expect(toggle.attributes('aria-expanded')).toBe('true');
     expect(wrapper.get('.content').element.parentElement?.id).toBe(
       toggle.attributes('aria-controls'),

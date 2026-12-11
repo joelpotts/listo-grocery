@@ -204,7 +204,7 @@ interface Props<T extends string> {
 
 ### `CollapsibleRow.vue`
 ```ts
-interface Props { expanded: boolean; label: string } // v-model:expanded; label = accessible name of the toggle, e.g. "Risotto"
+interface Props { expanded: boolean } // v-model:expanded; the toggle has no aria-label: its name is the visible summary text (WCAG 2.5.3; changed after LST-04, see "As built")
 // slots: leading (e.g. <DragHandle>), summary (name, note, count), actions (buttons next to the summary, e.g. Add, ⋮), default (content shown when expanded)
 // emits: update:expanded
 ```

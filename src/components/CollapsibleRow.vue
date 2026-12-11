@@ -3,13 +3,8 @@ import { useId } from 'vue';
 
 import AppIcon from '@/components/AppIcon.vue';
 
-interface Props {
-  /** Accessible name of the toggle, e.g. "Risotto". */
-  label: string;
-}
-
-const { label } = defineProps<Props>();
-
+// The toggle has no aria-label: its accessible name is the visible summary text, so what a
+// screen reader or voice control says matches what is shown (WCAG 2.5.3 Label in Name).
 const expanded = defineModel<boolean>('expanded', { required: true });
 
 const contentId = useId();
@@ -22,7 +17,6 @@ const contentId = useId();
       <button
         type="button"
         class="collapsible-row__toggle"
-        :aria-label="label"
         :aria-expanded="expanded"
         :aria-controls="contentId"
         @click="expanded = !expanded"
