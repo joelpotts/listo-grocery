@@ -1,8 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  createItem,
+  createSection,
+  createSubsection,
+  deleteItem,
+  deleteSection,
+  deleteSubsection,
+  moveItem,
+} from '@/db/libraryRepo';
+import { addAdHocItem, archiveList, deleteListItem } from '@/db/listsRepo';
 import { db } from '@/db/schema';
-import { restoreSnapshot } from '@/db/snapshots';
+import { restoreSnapshot, UndoConflictError } from '@/db/snapshots';
+import type { Snapshot } from '@/db/snapshots';
 import type { ListItem, Section, ShoppingList } from '@/domain/types';
+import { seedLibrary, seedList } from '../helpers/builders';
 import { resetDb } from '../helpers/db';
 
 const section = (id: string, name: string, order: number): Section => ({
@@ -40,9 +52,18 @@ const listItem = (id: string, listId: string, name: string): ListItem => ({
 async function readAll(): Promise<unknown> {
   return {
     sections: await db.sections.toArray(),
+    subsections: await db.subsections.toArray(),
+    items: await db.items.toArray(),
     lists: await db.lists.toArray(),
     listItems: await db.listItems.toArray(),
   };
+}
+
+function unwrapValue<T>(result: { ok: true; value: T } | { ok: false }): T {
+  if (!result.ok) {
+    throw new Error('unexpected repo error');
+  }
+  return result.value;
 }
 
 beforeEach(async () => {
@@ -150,6 +171,140 @@ describe('restoreSnapshot', () => {
         put: { sections: [section('s1', 'Dinner', 1)], lists: [list('l1', 'Shopping')] },
       }),
     ).rejects.toThrow('boom');
+
+    expect(await readAll()).toEqual(before);
+  });
+});
+
+describe('restoreSnapshot name clashes (PLAN D15)', () => {
+  const clashes: [string, () => Promise<Snapshot>, string][] = [
+    [
+      'a list item name added again',
+      async () => {
+        const { list, items } = await seedList('Shopping', [{ name: 'Rice' }]);
+        const snapshot = await deleteListItem(items[0]?.id ?? '');
+        await addAdHocItem(list.id, 'rice');
+        return snapshot;
+      },
+      'listItems',
+    ],
+    [
+      'a library item name created again in its container',
+      async () => {
+        const library = await seedLibrary({ Dinner: { Risotto: ['Rice'] } });
+        const snapshot = await deleteItem(library.items[0]?.id ?? '');
+        await createItem(
+          {
+            sectionId: library.sections.Dinner?.id ?? '',
+            subsectionId: library.subsections['Dinner › Risotto']?.id ?? null,
+          },
+          { name: 'Rice' },
+        );
+        return snapshot;
+      },
+      'items',
+    ],
+    [
+      'a section name created again with another case',
+      async () => {
+        const library = await seedLibrary({ Dinner: ['Rice'] });
+        const snapshot = await deleteSection(library.sections.Dinner?.id ?? '');
+        await createSection({ name: 'dinner' });
+        return snapshot;
+      },
+      'sections',
+    ],
+    [
+      'a subsection name created again in its section',
+      async () => {
+        const library = await seedLibrary({ Dinner: { Risotto: ['Rice'] } });
+        const dinner = library.sections.Dinner?.id ?? '';
+        const snapshot = await deleteSubsection(library.subsections['Dinner › Risotto']?.id ?? '');
+        await createSubsection(dinner, { name: 'Risotto' });
+        return snapshot;
+      },
+      'subsections',
+    ],
+    [
+      'a moved item whose old container got the same name',
+      async () => {
+        const library = await seedLibrary({ Dinner: { Risotto: ['Rice'], Pasta: ['Spaghetti'] } });
+        const dinner = library.sections.Dinner?.id ?? '';
+        const risotto = library.subsections['Dinner › Risotto']?.id ?? null;
+        const pasta = library.subsections['Dinner › Pasta']?.id ?? null;
+        const snapshot = unwrapValue(
+          await moveItem(library.items[0]?.id ?? '', { sectionId: dinner, subsectionId: pasta }),
+        );
+        await createItem({ sectionId: dinner, subsectionId: risotto }, { name: 'Rice' });
+        return snapshot;
+      },
+      'items',
+    ],
+  ];
+
+  it.each(clashes)('refuses %s and writes nothing', async (_name, arrange, table) => {
+    const snapshot = await arrange();
+    const before = await readAll();
+
+    const attempt = restoreSnapshot(snapshot);
+
+    await expect(attempt).rejects.toBeInstanceOf(UndoConflictError);
+    await expect(attempt).rejects.toMatchObject({
+      name: 'UndoConflictError',
+      message: `restoreSnapshot: ${table} name taken`,
+    });
+    expect(await readAll()).toEqual(before);
+  });
+
+  it('restores an archive snapshot (the list record itself)', async () => {
+    const { list } = await seedList('Shopping', [{ name: 'Rice' }]);
+    const before = await readAll();
+    const snapshot = await archiveList(list.id);
+
+    await restoreSnapshot(snapshot);
+
+    expect(await readAll()).toEqual(before);
+  });
+
+  it('restores a move snapshot when nothing with that name was created meanwhile', async () => {
+    const library = await seedLibrary({ Dinner: { Risotto: ['Rice'], Pasta: ['Spaghetti'] } });
+    const dinner = library.sections.Dinner?.id ?? '';
+    const pasta = library.subsections['Dinner › Pasta']?.id ?? null;
+    const before = await readAll();
+    const snapshot = unwrapValue(
+      await moveItem(library.items[0]?.id ?? '', { sectionId: dinner, subsectionId: pasta }),
+    );
+
+    await restoreSnapshot(snapshot);
+
+    expect(await readAll()).toEqual(before);
+  });
+
+  it('restores a deleted section with its subsections and items', async () => {
+    const library = await seedLibrary({
+      Dinner: { Risotto: ['Rice', 'Stock'], Pasta: ['Spaghetti'] },
+    });
+    const before = await readAll();
+    const snapshot = await deleteSection(library.sections.Dinner?.id ?? '');
+
+    await restoreSnapshot(snapshot);
+
+    expect(await readAll()).toEqual(before);
+  });
+
+  it('restores when remove deletes the clashing record (import Replace shape)', async () => {
+    const { list, items } = await seedList('Shopping', [{ name: 'Rice' }]);
+    const original = items[0];
+    const before = await readAll();
+    const clashing = unwrapValue(await addAdHocItem(list.id, 'Basmati')).item;
+    await db.listItems.update(clashing.id, { name: 'rice', nameKey: 'rice' });
+    await db.listItems.delete(original?.id ?? '');
+
+    await restoreSnapshot({
+      label: 'Replace',
+      put: { listItems: original ? [original] : [] },
+      remove: { listItems: [clashing.id] },
+    });
 
     expect(await readAll()).toEqual(before);
   });
