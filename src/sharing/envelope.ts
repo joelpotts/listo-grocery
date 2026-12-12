@@ -1,3 +1,4 @@
+import '@/domain/zodSetup';
 import { z } from 'zod';
 
 import { copy } from '@/domain/copy';

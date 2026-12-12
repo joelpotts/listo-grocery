@@ -46,4 +46,4 @@ Last checked against the code: 2026-12-12 (LST-02, 03, 04, 06 built). Visual spe
 | `shopping/ShopRow`, `shopping/ShopProgress` | planned (LST-15) | Rows 60 px, 30 px round checkbox (PLAN §7.6, §8.6 #4) |
 | `sharing/ShareSheet` | planned (LST-18) | PLAN §9.4; opened from every list, section and subsection menu |
 | `import/ImportPreview`, `import/ConflictChoice` (LST-19), `import/QrScannerPanel` (LST-27), backup preview (LST-28) | planned | PLAN §9.6–9.7, §10.3–10.4 |
-| `settings/BackupCard`, `settings/InstallHelp`, banners on Lists | planned (LST-21; Import backup button LST-28) | PLAN §7.9, §10.6, §11.5 |
+| `settings/SettingsCard`, `BackupCard`, `AppearanceCard`, `InstallCard`, `DataCard`, `AboutCard`, `ListsBanner` | exists (LST-21; Import backup button LST-28 goes in `BackupCard` after Export backup) | `SettingsCard`: `title`, default slot (one card per group, heading is an `h2`). The others take no props. `InstallCard` picks installed / prompt / iOS / browser; `DataCard` owns the Delete all data dialog; `ListsBanner` renders the backup reminder or install hint (`pickBanner`) above the first card of Lists |

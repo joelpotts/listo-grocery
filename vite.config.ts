@@ -44,7 +44,10 @@ const noEvalGlobalPlugin: Plugin = {
 
 export default defineConfig({
   plugins: [vue(), VitePWA(pwaOptions), noEvalGlobalPlugin, vercelHeadersPlugin],
-  define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+    __BUILD_DATE__: JSON.stringify(Date.now()),
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

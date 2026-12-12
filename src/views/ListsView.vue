@@ -10,6 +10,7 @@ import ListCard from '@/components/lists/ListCard.vue';
 import ListRow from '@/components/lists/ListRow.vue';
 import type { ListMenuAction } from '@/components/lists/listMenu';
 import PageHeader from '@/components/PageHeader.vue';
+import ListsBanner from '@/components/settings/ListsBanner.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useListActions } from '@/composables/useListActions';
 import { useLiveQuery } from '@/composables/useLiveQuery';
@@ -126,6 +127,7 @@ function handleNewList(): void {
   </PageHeader>
 
   <div v-if="lists !== undefined" class="lists-view">
+    <ListsBanner />
     <template v-if="hasLists">
       <DragList
         v-if="isWide"
