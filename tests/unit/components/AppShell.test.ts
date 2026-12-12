@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import AppShell from '@/components/AppShell.vue';
+import { copy } from '@/domain/copy';
 import { routes } from '@/router';
 import { mockViewport } from './mockMatchMedia';
 
@@ -88,7 +89,8 @@ describe('AppShell', () => {
     expect(wrapper.find('.app-bar').exists()).toBe(false);
     expect(wrapper.find('.navbar').exists()).toBe(false);
     expect(wrapper.find('button[aria-label="Menu"]').exists()).toBe(false);
-    expect(wrapper.get('main h1').text()).toBe('Shopping');
+    // The shop view itself is tested in ListShopView.test.ts; an unknown list is enough to show a heading.
+    await vi.waitFor(() => expect(wrapper.get('main h1').text()).toBe(copy.listMissing));
     wrapper.unmount();
   });
 
