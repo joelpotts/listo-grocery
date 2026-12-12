@@ -10,11 +10,16 @@ async function loadFresh(): Promise<typeof import('@/composables/useInstallPromp
   return module;
 }
 
-function dispatchPrompt(outcome: Outcome): { event: Event; prompt: ReturnType<typeof vi.fn> } {
-  const prompt = vi.fn(() => Promise.resolve());
+function dispatchPrompt(outcome: Outcome | 'refused'): {
+  event: Event;
+  prompt: ReturnType<typeof vi.fn>;
+} {
+  const prompt = vi.fn(() =>
+    outcome === 'refused' ? Promise.reject(new Error('refused')) : Promise.resolve(),
+  );
   const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
     prompt,
-    userChoice: Promise.resolve({ outcome }),
+    userChoice: Promise.resolve({ outcome: outcome === 'refused' ? 'dismissed' : outcome }),
   });
   window.dispatchEvent(event);
   return { event, prompt };
@@ -62,5 +67,34 @@ describe('useInstallPrompt', () => {
 
     expect(useInstallPrompt().canInstall.value).toBe(false);
     expect(await useInstallPrompt().install()).toBe('unavailable');
+  });
+
+  it('install() returns unavailable when the prompt is refused, and clears the event', async () => {
+    const { useInstallPrompt } = await loadFresh();
+    dispatchPrompt('refused');
+    const installer = useInstallPrompt();
+
+    expect(await installer.install()).toBe('unavailable');
+
+    expect(installer.canInstall.value).toBe(false);
+    expect(installer.isInstalled.value).toBe(false);
+  });
+
+  it('isInstalled turns true after an accepted prompt, not a dismissed one', async () => {
+    const { useInstallPrompt } = await loadFresh();
+    dispatchPrompt('dismissed');
+    const installer = useInstallPrompt();
+    await installer.install();
+    expect(installer.isInstalled.value).toBe(false);
+
+    dispatchPrompt('accepted');
+    await installer.install();
+    expect(installer.isInstalled.value).toBe(true);
+  });
+
+  it('isInstalled turns true on appinstalled', async () => {
+    const { useInstallPrompt } = await loadFresh();
+    window.dispatchEvent(new Event('appinstalled'));
+    expect(useInstallPrompt().isInstalled.value).toBe(true);
   });
 });

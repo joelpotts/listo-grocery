@@ -6,6 +6,7 @@ import ListsBanner from '@/components/settings/ListsBanner.vue';
 import { BACKUP_REMINDER_AFTER_MS } from '@/domain/banners';
 import { resetClock } from '@/db/clock';
 import { getMeta, setMeta } from '@/db/metaRepo';
+import { db } from '@/db/schema';
 import { copy } from '@/domain/copy';
 import { seedList } from '../helpers/builders';
 import { fixedClock, resetDb } from '../helpers/db';
@@ -141,5 +142,16 @@ describe('ListsBanner install hint', () => {
 
     expect(await getMeta('installHintDismissed')).toBe(true);
     expect(install).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when the dismissal cannot be saved', async () => {
+    await mountBanner();
+    await vi.waitFor(() => expect(text()).toContain(copy.installPrompt));
+    vi.spyOn(db.meta, 'put').mockRejectedValue(new Error('refused'));
+
+    await click(copy.close);
+    await click(copy.install);
+
+    expect(await getMeta('installHintDismissed')).toBeUndefined();
   });
 });

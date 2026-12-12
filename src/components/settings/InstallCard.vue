@@ -9,13 +9,13 @@ import { copy } from '@/domain/copy';
 import { isIos } from '@/domain/platform';
 
 const isStandalone = useStandalone();
-const { canInstall, install } = useInstallPrompt();
+const { canInstall, isInstalled, install } = useInstallPrompt();
 
 type InstallVariant = 'installed' | 'prompt' | 'ios' | 'browser';
 
 /** PLAN §11.5: the first condition that holds decides what is shown. */
 const variant = computed<InstallVariant>(() => {
-  if (isStandalone.value) {
+  if (isStandalone.value || isInstalled.value) {
     return 'installed';
   }
   if (canInstall.value) {

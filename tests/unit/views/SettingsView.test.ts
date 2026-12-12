@@ -20,7 +20,7 @@ import { seedLibrary, seedList } from '../helpers/builders';
 import { readDataTables, resetDb } from '../helpers/db';
 import { mockViewport } from '../components/mockMatchMedia';
 
-const canInstall = vi.hoisted(() => ({ value: false }));
+const canInstall = vi.hoisted(() => ({ value: false, isInstalled: false }));
 const install = vi.hoisted(() => vi.fn());
 vi.mock('@/composables/useInstallPrompt', async () => {
   const { computed } = await import('vue');
@@ -28,6 +28,7 @@ vi.mock('@/composables/useInstallPrompt', async () => {
     captureInstallPrompt: vi.fn(),
     useInstallPrompt: () => ({
       canInstall: computed(() => canInstall.value),
+      isInstalled: computed(() => canInstall.isInstalled),
       install,
     }),
   };
@@ -84,6 +85,7 @@ beforeEach(async () => {
   localStorage.clear();
   delete document.documentElement.dataset.theme;
   canInstall.value = false;
+  canInstall.isInstalled = false;
   install.mockReset();
   history.replaceState(null, '', '/');
 });
@@ -132,6 +134,12 @@ describe('SettingsView', () => {
       await mountSettings({ isStandalone: true });
       expect(text()).toContain(copy.installed);
       expect(buttonNamed(copy.installApp)).toBeUndefined();
+    });
+
+    it('says Listo is installed after the prompt was accepted in this tab', async () => {
+      canInstall.isInstalled = true;
+      await mountSettings();
+      expect(text()).toContain(copy.installed);
     });
 
     it('offers Install app when the prompt is available', async () => {
@@ -209,6 +217,39 @@ describe('SettingsView', () => {
       expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
       expect(useToastStore().current?.message).toBe(copy.allDataDeleted);
       expect(useUndoStore().pending).toBeNull();
+    });
+
+    it('drops the undo and its toast before anything is deleted', async () => {
+      await mountSettings();
+      useUndo().offer({ label: 'Deleted Dinner', put: {} }, 'Deleted Dinner');
+      let release: () => void = () => undefined;
+      vi.spyOn(db.meta, 'clear').mockReturnValue(
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }) as ReturnType<typeof db.meta.clear>,
+      );
+      await openDeleteDialog();
+
+      typeInto('delete');
+      await flushPromises();
+      confirmButton()?.click();
+      await flushPromises();
+
+      expect(useUndoStore().pending).toBeNull();
+      expect(useToastStore().current).toBeNull();
+      release();
+    });
+
+    it('keeps the page quiet when saving the theme fails', async () => {
+      await mountSettings();
+      vi.spyOn(db.meta, 'put').mockRejectedValue(new Error('refused'));
+
+      document
+        .querySelector<HTMLElement>('[role="radio"][aria-checked="false"]:last-child')
+        ?.click();
+      await flushPromises();
+
+      expect(document.documentElement.dataset.theme).toBeUndefined();
     });
 
     it('stays on /settings with a toast when nothing could be deleted', async () => {

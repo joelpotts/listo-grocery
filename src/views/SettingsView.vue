@@ -11,11 +11,15 @@ import { copy } from '@/domain/copy';
 <template>
   <PageHeader :title="copy.settingsTitle" />
   <div class="settings-view">
-    <BackupCard />
-    <AppearanceCard />
-    <InstallCard />
-    <DataCard class="settings-view__data" />
-    <AboutCard />
+    <div class="settings-view__column">
+      <BackupCard />
+      <AppearanceCard />
+      <InstallCard />
+    </div>
+    <div class="settings-view__column">
+      <DataCard />
+      <AboutCard />
+    </div>
   </div>
 </template>
 
@@ -26,22 +30,19 @@ import { copy } from '@/domain/copy';
   gap: var(--space-16);
 }
 
-/* From 1024 px: two columns by CSS columns, so the DOM order stays Backup … About. */
+.settings-view__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* From 1024 px: Backup, Appearance, Install left; Data, About right (PLAN §7.9). */
 @media (min-width: 64rem) {
   .settings-view {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     max-width: var(--settings-max);
-    column-count: 2;
-    column-gap: var(--space-16);
-  }
-
-  .settings-view > :deep(.settings-card) {
-    margin-bottom: var(--space-16);
-    break-inside: avoid;
-  }
-
-  .settings-view > :deep(.settings-view__data) {
-    break-before: column;
   }
 }
 </style>

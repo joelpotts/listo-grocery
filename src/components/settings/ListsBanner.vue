@@ -45,17 +45,24 @@ function handleExport(): void {
   void exportBackup();
 }
 
+function warnUnsaved(error: unknown): void {
+  if (import.meta.env.DEV) {
+    console.warn('ListsBanner: could not save the dismissal', error);
+  }
+}
+
 async function handleInstall(): Promise<void> {
+  // install() never throws; every outcome counts as an answer to the hint.
   await install();
-  await setMeta('installHintDismissed', true);
+  await setMeta('installHintDismissed', true).catch(warnUnsaved);
 }
 
 function handleDismissBackup(): void {
-  void setMeta('backupReminderDismissedAt', now());
+  setMeta('backupReminderDismissedAt', now()).catch(warnUnsaved);
 }
 
 function handleDismissInstall(): void {
-  void setMeta('installHintDismissed', true);
+  setMeta('installHintDismissed', true).catch(warnUnsaved);
 }
 </script>
 

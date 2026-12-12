@@ -14,7 +14,11 @@ const options: { value: Theme; label: string }[] = [
 ];
 
 function handleChange(value: Theme): void {
-  void setTheme(value);
+  setTheme(value).catch((error: unknown) => {
+    if (import.meta.env.DEV) {
+      console.warn('setTheme: could not save the theme', error);
+    }
+  });
 }
 </script>
 
