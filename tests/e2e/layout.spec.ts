@@ -51,7 +51,8 @@ async function expectHeadingStartsAt(page: Page, x: number): Promise<void> {
 }
 
 test.describe('layout', () => {
-  test.beforeEach((_fixtures, testInfo) => {
+  // eslint-disable-next-line no-empty-pattern -- Playwright needs a destructuring pattern; no fixture is used.
+  test.beforeEach(({}, testInfo) => {
     test.skip(testInfo.project.name !== 'Desktop Chrome', 'viewports are set in the test');
   });
 
