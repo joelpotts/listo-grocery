@@ -2,7 +2,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useBackupExport } from '@/composables/useBackupExport';
+import { REVOKE_DOWNLOAD_URL_MS, useBackupExport } from '@/composables/useBackupExport';
 import { resetClock } from '@/db/clock';
 import { getMeta } from '@/db/metaRepo';
 import { db } from '@/db/schema';
@@ -67,6 +67,7 @@ afterEach(() => {
   resetClock();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('useBackupExport', () => {
@@ -118,10 +119,37 @@ describe('useBackupExport', () => {
 
     expect(outcome).toBe('saved');
     expect(browser.clickedLinks).toEqual([{ download: FILE_NAME, href: BLOB_URL, isInBody: true }]);
-    expect(browser.revokeObjectURL).toHaveBeenCalledWith(BLOB_URL);
     expect(document.querySelector('a')).toBeNull();
     expect(await getMeta('lastBackupAt')).toBe(NOON_9_DEC);
     expect(toastMessage()).toBe(copy.backupSaved);
+  });
+
+  it('revokes the download URL only after REVOKE_DOWNLOAD_URL_MS, not right after the click', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const browser = stubBrowser({});
+
+    expect(await useBackupExport().exportBackup()).toBe('saved');
+
+    expect(browser.clickedLinks).toHaveLength(1);
+    expect(browser.revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(REVOKE_DOWNLOAD_URL_MS - 1);
+    expect(browser.revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(browser.revokeObjectURL).toHaveBeenCalledExactlyOnceWith(BLOB_URL);
+    expect(REVOKE_DOWNLOAD_URL_MS).toBe(60_000);
+  });
+
+  it("still returns 'saved' with the saved toast when recording lastBackupAt fails", async () => {
+    stubBrowser({});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(db.meta, 'put').mockRejectedValueOnce(new Error('boom'));
+
+    const outcome = await useBackupExport().exportBackup();
+
+    expect(outcome).toBe('saved');
+    expect(toastMessage()).toBe(copy.backupSaved);
+    expect(await getMeta('lastBackupAt')).toBeUndefined();
+    expect(warn).toHaveBeenCalledOnce();
   });
 
   it.each([

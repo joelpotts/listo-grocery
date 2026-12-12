@@ -8,6 +8,8 @@ import { copy } from '@/domain/copy';
 export type ExportOutcome = 'saved' | 'cancelled' | 'failed';
 
 const SHARE_TITLE = 'Listo backup';
+/** Safari and some Firefox versions read the file after `click()` returns, so the URL lives this long. */
+export const REVOKE_DOWNLOAD_URL_MS = 60_000;
 
 /** The backup of the current data as a JSON file named for today. */
 async function buildBackupFile(): Promise<File> {
@@ -32,18 +34,26 @@ async function shareFile(file: File): Promise<'saved' | 'cancelled' | 'unshared'
   }
 }
 
-/** Downloads the file through a temporary link. @throws when the browser refuses. */
+/** Downloads the file through a temporary link; the URL is revoked later. @throws when the browser refuses. */
 function downloadFile(file: File): void {
   const url = URL.createObjectURL(file);
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DOWNLOAD_URL_MS);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+/** The file is saved either way, so a failed `lastBackupAt` write doesn't make the export fail. */
+async function recordBackupTime(): Promise<void> {
   try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file.name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-  } finally {
-    URL.revokeObjectURL(url);
+    await setMeta('lastBackupAt', now());
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.warn('exportBackup: could not record lastBackupAt', error);
+    }
   }
 }
 
@@ -75,7 +85,7 @@ export function useBackupExport(): {
   async function exportBackup(options: { silent?: boolean } = {}): Promise<ExportOutcome> {
     const outcome = await saveBackupFile();
     if (outcome === 'saved') {
-      await setMeta('lastBackupAt', now());
+      await recordBackupTime();
     }
     if (!options.silent && outcome !== 'cancelled') {
       toast.show({ message: outcome === 'saved' ? copy.backupSaved : copy.backupSaveFailed });

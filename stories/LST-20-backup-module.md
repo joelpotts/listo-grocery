@@ -107,8 +107,8 @@ export function useBackupExport(): { exportBackup(options?: { silent?: boolean }
 1. `buildBackup()`. If it throws → step 6.
 2. `file = new File([serializeBackup(b)], backupFileName(new Date(now())), { type: 'application/json' })`.
 3. If `navigator.canShare?.({ files: [file] })` is true: `await navigator.share({ files: [file], title: 'Listo backup' })`. Success → step 5. `AbortError` → return `'cancelled'`: nothing changes, no toast. Any other error → step 4.
-4. Download: `URL.createObjectURL(file)`, a temporary `<a download="listo-backup-2026-12-09.json">` appended to `body`, clicked and removed, then `URL.revokeObjectURL`. If any of this throws → step 6. Otherwise → step 5.
-5. `setMeta('lastBackupAt', now())`; unless `silent`, toast "Backup saved" (`useToast().show({ message })`, 3 s); return `'saved'`.
+4. Download: `URL.createObjectURL(file)`, a temporary `<a download="listo-backup-2026-12-09.json">` appended to `body`, clicked and removed. `URL.revokeObjectURL` runs later, after `REVOKE_DOWNLOAD_URL_MS` (60,000 ms) on a `setTimeout`, never right after the click: Safari and some Firefox versions read the file after `click()` returns, so an immediate revoke can make the download fail while the export reports `'saved'`. If any of this throws → step 6. Otherwise → step 5.
+5. `setMeta('lastBackupAt', now())` (if that write fails, the file is still saved: `console.warn` in dev only, and carry on); unless `silent`, toast "Backup saved" (`useToast().show({ message })`, 3 s); return `'saved'`.
 6. Unless `silent`, toast "Couldn't save the backup. Try again." (3 s); return `'failed'`. Nothing in `meta` changes.
 
 `silent: true` is used only by the automatic export inside Replace (LST-28), which shows its own "Nothing was replaced…" toast instead. Callers never add their own toast for `'failed'`.
@@ -153,7 +153,8 @@ Planned in LST-07: `db`, `now()`, `setMeta`, types, `Result`, `nameKey`, `resetD
   - `canShare` true: `share` gets one file named `listo-backup-2026-12-09.json` and title "Listo backup"; `lastBackupAt` = clock time; toast "Backup saved"; `'saved'`
   - share rejects with `AbortError`: `'cancelled'`, no toast, `lastBackupAt` unchanged
   - share rejects with another error: the download runs; `'saved'`
-  - no `canShare`: the download runs (an `<a>` with `download="listo-backup-2026-12-09.json"` is clicked, the URL revoked); `'saved'`
+  - no `canShare`: the download runs (an `<a>` with `download="listo-backup-2026-12-09.json"` is clicked; the URL is not revoked right after the click, only after `REVOKE_DOWNLOAD_URL_MS` (fake timers)); `'saved'`
+  - `setMeta('lastBackupAt')` fails after a successful download: still `'saved'` with the "Backup saved" toast
   - `buildBackup` throws, and also download throws after a share error: toast "Couldn't save the backup. Try again."; `'failed'`; `lastBackupAt` unchanged
   - `{ silent: true }`: `'saved'` with no toast; `'failed'` with no toast
 - [ ] `npm run lint && npm run typecheck && npm run test` pass
