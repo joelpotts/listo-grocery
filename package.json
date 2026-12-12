@@ -16,6 +16,7 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "lighthouse": "npm run build && playwright test --config playwright.lighthouse.config.ts",
     "setup:e2e": "playwright install --with-deps chromium webkit"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
     "fake-indexeddb": "6.2.9",
     "globals": "17.15.0",
     "happy-dom": "21.0.4",
+    "lighthouse": "13.8.0",
     "prettier": "3.10.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
