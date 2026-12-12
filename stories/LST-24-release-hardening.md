@@ -87,6 +87,12 @@ Prove the whole app meets PLAN §15 before release: every E2E journey passes on 
 - The README and the manual checks on real devices (LST-25 lists them; the owner runs them).
 - New features or redesigns.
 
+### As built in LST-23 (read before starting)
+- Every spec imports `test` and `expect` from `./fixtures` (`tests/e2e/fixtures.ts`); an ESLint rule rejects `test` from `@playwright/test` in `tests/e2e/**/*.spec.ts`. The auto guard fails a test on any console error (including "Failed to load resource" for a 404), `pageerror`, CSP violation or request to another origin (`data:`/`blob:` allowed). A spec that triggers console errors on purpose uses `test.use({ allowConsoleErrors: true })` (CSP and origin checks stay on).
+- The preview server sends the `vercel.json` headers, including the CSP (`style-src 'self'`, no `'unsafe-eval'`): no `style="…"` attributes in templates, no injected `<style>`; Vue `:style` bindings are fine (CSSOM).
+- Pages in contexts made with `browser.newContext()` are not watched by the guard; extend `tests/e2e/helpers/guards.ts` if a journey needs it.
+- `vite.config.ts` has a `listo-no-eval-global` plugin that replaces vuedraggable's `new Function("return this")()` with `globalThis` (the CSP blocks eval). The vendor chunk (`useLiveQuery-*.js`, ~194 KB) also contains Vue template-compiler code pulled in by vuedraggable's UMD build; check bundle size here and consider resolving vuedraggable to an ESM build or aliasing `vue` if it matters for Lighthouse.
+
 ## Acceptance criteria
 - [ ] Journeys 1–12 pass on "Pixel 7", "iPhone 14" and "Desktop Chrome" with `--repeat-each=3` and `retries: 0`; only owner-declared skips, listed — `npm run test:e2e` summary in the report
 - [ ] `J9: data survives offline` (`offline.spec.ts`) and `J6: a duplicate of a ticked archived list is unticked` (`shopping.spec.ts`) exist and pass — E2E

@@ -148,6 +148,11 @@ Everything quoted above, plus labels "Import", "Paste code", "Paste", "Continue"
 - `useToast().show({ message, action?, durationMs? })` (`src/composables/useToast.ts`) and `useUndo().offer(snapshot, message)` (`src/composables/useUndo.ts`); `ToastHost` is mounted in `App.vue`. Undo can fail with `UndoConflictError` (D15); `useUndo` already shows "Couldn't undo that.".
 - `checkForUpdate()` is in `src/pwa.ts`; it resolves and does nothing in dev or before registration, so call it freely.
 
+### As built in LST-23 (read before starting)
+- Every spec imports `test` and `expect` from `./fixtures` (`tests/e2e/fixtures.ts`); an ESLint rule rejects `test` from `@playwright/test` in `tests/e2e/**/*.spec.ts`. The auto guard fails a test on any console error (including "Failed to load resource" for a 404), `pageerror`, CSP violation or request to another origin (`data:`/`blob:` allowed). A spec that triggers console errors on purpose uses `test.use({ allowConsoleErrors: true })` (CSP and origin checks stay on).
+- The preview server sends the `vercel.json` headers, including the CSP (`style-src 'self'`, no `'unsafe-eval'`): no `style="…"` attributes in templates, no injected `<style>`; Vue `:style` bindings are fine (CSSOM).
+- J7 opens the link in a fresh browser context: the guard only watches the test's own `context`. Open the fresh page with `browser.newContext()` **and** attach the guard to it, or create it from a fixture-provided context, so the import page is checked too; say which in the report.
+
 ## Acceptance criteria
 - [ ] J7: share "Dinner" (Risotto + Pasta) with `copyShareLink`, open the link in a fresh browser context: the preview shows "Section", "Dinner", "2 subsections · 5 items" and the iOS caveat (Playwright is never standalone); the test clicks **Import here**, then **Add to library** creates it and shows "Added Dinner to the library"; opening the link again (and clicking **Import here**) shows "You already have a section called Dinner." with Merge / Replace / Keep both — E2E `tests/e2e/sharing.spec.ts`, all three projects
 - [ ] Opening `/import#1.<code>` clears the hash (`location.hash === ''`) and the browser Back button still works; setting a second code's hash while on `/import` replaces the preview with the new one — E2E
