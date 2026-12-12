@@ -67,18 +67,19 @@ function handleQuantity(quantity: number): void {
 .list-item-row {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
   min-height: var(--row-min);
-  padding: 0 var(--space-8);
+  /* The stepper's circles sit 6 px inside their 44 px targets, so it needs little padding on the right. */
+  padding: 0 var(--space-4) 0 var(--space-16);
 }
 
-/* PLAN §8.6 #2: a 40 px handle column; the 44 px handle overlaps the row padding by 4 px. */
+/* PLAN §8.6 #2: a 40 px handle column that starts 4 px from the card edge, over the row padding. */
 .list-item-row__handle {
   display: flex;
   flex: none;
   justify-content: center;
   width: 40px;
-  margin-left: calc(-1 * var(--space-4));
+  margin-left: calc(-1 * var(--space-12));
 }
 
 .list-item-row__main {

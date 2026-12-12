@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
+import { seedDatabase } from './helpers/seed';
+
 const PHONE_PROJECTS = ['Pixel 7', 'iPhone 14'];
 
 function isPhone(projectName: string): boolean {
@@ -52,12 +54,25 @@ test.describe('navigation', () => {
     page,
   }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), 'App bar is below 768 px');
-    await page.goto('/lists/x');
+    await seedDatabase(page, {
+      lists: [
+        {
+          id: 'list-old',
+          name: 'Old trip',
+          status: 'archived',
+          order: 0,
+          createdAt: 1,
+          updatedAt: 1,
+          archivedAt: 2,
+        },
+      ],
+    });
+    await page.goto('/lists/list-old');
     const header = page.getByRole('banner');
 
     await expect(header.getByRole('link', { name: 'Listo' })).toHaveCount(0);
     await header.getByRole('button', { name: 'Back' }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/archive$/);
 
     await page.goto('/nope');
     await expect(header.getByRole('link', { name: 'Listo' })).toBeVisible();

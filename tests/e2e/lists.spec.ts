@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 import { createList } from './helpers/lists';
+import { seedDatabase } from './helpers/seed';
 
 const FIXED_NOON = new Date('2026-12-09T12:00:00');
 const FIRST_NAME = 'Shopping 9 Dec';
@@ -73,6 +74,150 @@ test.describe('lists', () => {
     await expect.poll(() => listNames(page)).toEqual([SECOND_NAME, FIRST_NAME]);
   });
 });
+
+const LONG_NAME = `${'Extra virgin olive oil '.repeat(3)}bottle`.slice(0, 80);
+const SEEDED_LIST_ID = 'list-layout';
+const NOW = 1_800_000_000_000;
+
+function seededItem(name: string, order: number, extra: Record<string, unknown> = {}) {
+  return {
+    id: `item-${order}`,
+    listId: SEEDED_LIST_ID,
+    name,
+    nameKey: name.toLowerCase(),
+    quantity: 1,
+    checked: false,
+    sources: [],
+    order,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...extra,
+  };
+}
+
+async function seedList(page: Page, items: ReturnType<typeof seededItem>[]): Promise<void> {
+  await seedDatabase(page, {
+    lists: [
+      {
+        id: SEEDED_LIST_ID,
+        name: 'Layout check',
+        status: 'active',
+        order: 0,
+        createdAt: NOW,
+        updatedAt: NOW,
+      },
+    ],
+    listItems: items,
+  });
+  await page.goto(`/lists/${SEEDED_LIST_ID}`);
+  await page.getByRole('heading', { level: 1, name: 'Layout check' }).waitFor();
+}
+
+test.describe('list build mode', () => {
+  test('J4: a typed item lands under Other in Grouped view without any prompt', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(FIXED_NOON);
+    await createList(page);
+
+    await page.getByRole('textbox', { name: 'Add an item' }).fill('Batteries');
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('heading', { level: 2, name: 'Other' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('list', { name: 'Other' })
+        .getByRole('button', { name: 'Batteries', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Add an item' })).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('status')).toHaveText('');
+  });
+
+  test('J4: the stepper keeps 112 px and the text column 150 px at 360 px wide (Flat view)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await seedList(page, [
+      seededItem(LONG_NAME, 0, {
+        note: 'A long note that has to be cut short on one line at this width',
+        sources: [{ sectionName: 'Pantry', subsectionName: 'Cooking oils and vinegars' }],
+      }),
+    ]);
+    await page.getByRole('radio', { name: 'Flat' }).click();
+
+    const stepper = page
+      .getByRole('button', { name: `Decrease quantity of ${LONG_NAME}` })
+      .locator('..');
+    const textColumn = page.getByRole('button', { name: LONG_NAME, exact: true }).locator('..');
+
+    await expect(stepper).toBeVisible();
+    await expect.poll(async () => (await stepper.boundingBox())?.width).toBe(112);
+    await expect
+      .poll(async () => (await textColumn.boundingBox())?.width ?? 0)
+      .toBeGreaterThanOrEqual(150);
+  });
+
+  test('J4: the stepper is 112 px wide at 1280 px', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 820 });
+    await seedList(page, [seededItem('Rice', 0)]);
+
+    const stepper = page.getByRole('button', { name: 'Decrease quantity of Rice' }).locator('..');
+
+    await expect.poll(async () => (await stepper.boundingBox())?.width).toBe(112);
+  });
+
+  test('J4: dragging an item by its handle in Flat view saves the new order', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'Desktop Chrome', 'Mouse drag is checked on desktop only');
+    await seedList(page, [seededItem('Alpha', 0), seededItem('Beta', 1), seededItem('Gamma', 2)]);
+    await page.getByRole('radio', { name: 'Flat' }).click();
+
+    await mouseDrag(
+      page,
+      page.getByRole('button', { name: 'Reorder Alpha', exact: true }),
+      page.getByRole('button', { name: 'Reorder Gamma', exact: true }),
+    );
+
+    await expect.poll(() => itemOrder(page)).toEqual(['Beta', 'Gamma', 'Alpha']);
+    await page.reload();
+    await expect.poll(() => itemOrder(page)).toEqual(['Beta', 'Gamma', 'Alpha']);
+  });
+});
+
+async function itemOrder(page: Page): Promise<string[]> {
+  const labels = await page
+    .getByRole('button', { name: /^Reorder / })
+    .evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-label') ?? ''));
+  return labels.map((label) => label.replace('Reorder ', ''));
+}
+
+/** Presses on the first handle and moves in steps to just below the second, then releases. */
+async function mouseDrag(
+  page: Page,
+  from: ReturnType<Page['getByRole']>,
+  to: ReturnType<Page['getByRole']>,
+): Promise<void> {
+  const fromBox = await from.boundingBox();
+  const toBox = await to.boundingBox();
+  if (fromBox === null || toBox === null) {
+    throw new Error('mouseDrag: both handles must be visible');
+  }
+  const start = { x: fromBox.x + fromBox.width / 2, y: fromBox.y + fromBox.height / 2 };
+  const end = { x: toBox.x + toBox.width / 2, y: toBox.y + toBox.height + 10 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 15; step += 1) {
+    const progress = step / 15;
+    await page.mouse.move(
+      start.x + (end.x - start.x) * progress,
+      start.y + (end.y - start.y) * progress,
+    );
+    await page.waitForTimeout(30);
+  }
+  await page.mouse.up();
+}
 
 /** Presses, holds past the touch delay, moves below the target and lets go, with real touch events. */
 async function touchDrag(
