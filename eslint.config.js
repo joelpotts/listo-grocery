@@ -40,5 +40,23 @@ export default [
       ],
     },
   },
+  {
+    files: ['tests/e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test'],
+              message:
+                'Import test from the fixtures file ("./fixtures") so the console and CSP guard runs (PLAN §14.3).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 ];

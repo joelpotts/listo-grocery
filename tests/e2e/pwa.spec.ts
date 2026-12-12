@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const ICONS = [
   { url: '/icons/icon-192.png', sizePx: 192 },
