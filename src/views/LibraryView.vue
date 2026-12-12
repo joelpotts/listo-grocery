@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import LibraryLayout from '@/components/library/LibraryLayout.vue';
+import SectionsScreen from '@/components/library/SectionsScreen.vue';
+import { useLiveQuery } from '@/composables/useLiveQuery';
+import { getSectionsWithCounts } from '@/db/libraryRepo';
 
-import PageHeader from '@/components/PageHeader.vue';
-import { useBreakpoints } from '@/composables/useBreakpoints';
-
-const route = useRoute();
-const { isWide } = useBreakpoints();
-
-// Below 1024 px an open section replaces the list: its header is then the page's only <h1>.
-const showsOnlySection = computed(() => !isWide.value && route.name === 'section');
+const sections = useLiveQuery(getSectionsWithCounts);
 </script>
 
 <template>
-  <PageHeader v-if="!showsOnlySection" title="Library" />
-  <RouterView />
+  <LibraryLayout :is-empty="sections?.length === 0">
+    <template #master>
+      <SectionsScreen :sections="sections" />
+    </template>
+    <RouterView />
+  </LibraryLayout>
 </template>
