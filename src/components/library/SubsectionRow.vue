@@ -18,13 +18,14 @@ interface Props {
   tintedId?: string;
 }
 
-type MenuAction = 'edit' | 'sort' | 'moveUp' | 'moveDown' | 'delete';
+type MenuAction = 'edit' | 'share' | 'sort' | 'moveUp' | 'moveDown' | 'delete';
 
 const { subsection, handle, isFirst, isLast, tintedId = undefined } = defineProps<Props>();
 
 const expanded = defineModel<boolean>('expanded', { required: true });
 const emit = defineEmits<{
   edit: [];
+  share: [];
   sort: [];
   moveUp: [];
   moveDown: [];
@@ -35,6 +36,7 @@ const emit = defineEmits<{
 
 const menuItems = computed(() => [
   { id: 'edit', label: copy.edit, icon: 'edit' as const },
+  { id: 'share', label: copy.menuShare, icon: 'share' as const },
   { id: 'sort', label: copy.sortAZ, icon: 'sort' as const },
   { id: 'moveUp', label: copy.moveUp, icon: 'move-up' as const, disabled: isFirst },
   { id: 'moveDown', label: copy.moveDown, icon: 'move-down' as const, disabled: isLast },
@@ -43,6 +45,7 @@ const menuItems = computed(() => [
 
 const actions: Record<MenuAction, () => void> = {
   edit: () => emit('edit'),
+  share: () => emit('share'),
   sort: () => emit('sort'),
   moveUp: () => emit('moveUp'),
   moveDown: () => emit('moveDown'),

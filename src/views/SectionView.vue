@@ -11,16 +11,19 @@ import PageHeader from '@/components/PageHeader.vue';
 import RowMenu from '@/components/RowMenu.vue';
 import SectionContent from '@/components/library/SectionContent.vue';
 import SectionFormSheet from '@/components/library/SectionFormSheet.vue';
+import ShareSheet from '@/components/sharing/ShareSheet.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useDeleteSection } from '@/composables/useDeleteSection';
 import { useLiveQuery } from '@/composables/useLiveQuery';
+import { useShareSheet } from '@/composables/useShareSheet';
 import { getLibraryTree, getSectionTree, sortSectionItemsAZ } from '@/db/libraryRepo';
 import { copy } from '@/domain/copy';
 
-type MenuAction = 'edit' | 'sort' | 'delete';
+type MenuAction = 'edit' | 'share' | 'sort' | 'delete';
 
 const MENU_ITEMS = [
   { id: 'edit', label: copy.edit, icon: 'edit' as const },
+  { id: 'share', label: copy.menuShare, icon: 'share' as const },
   { id: 'sort', label: copy.sortItemsAZ, icon: 'sort' as const },
   { id: 'delete', label: copy.delete, icon: 'delete' as const, danger: true },
 ];
@@ -28,6 +31,7 @@ const MENU_ITEMS = [
 const route = useRoute();
 const { isWide } = useBreakpoints();
 const { deleteSection, confirm } = useDeleteSection();
+const shareSheet = useShareSheet();
 
 const sectionId = computed(() => String(route.params.sectionId));
 const loaded = useLiveQuery(() => getSectionTree(sectionId.value), sectionId);
@@ -44,6 +48,9 @@ const isMissing = computed(() => loaded.value === null);
 const actions: Record<MenuAction, () => void> = {
   edit: () => {
     isFormOpen.value = true;
+  },
+  share: () => {
+    void shareSheet.openFor({ kind: 'section', id: sectionId.value });
   },
   sort: () => {
     void sortSectionItemsAZ(sectionId.value);
@@ -112,6 +119,7 @@ function handleAddSubsection(): void {
     </BottomBar>
 
     <SectionFormSheet v-model:open="isFormOpen" :section="tree" />
+    <ShareSheet v-model:open="shareSheet.isOpen.value" :target="shareSheet.target.value" />
     <ConfirmDialog v-bind="confirm.props" v-on="confirm.handlers" />
   </div>
 </template>

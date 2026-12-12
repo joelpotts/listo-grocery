@@ -7,6 +7,8 @@ import {
   encodeEnvelope,
   listToEnvelope,
   sectionToEnvelope,
+  shareFileName,
+  shareMode,
   subsectionToEnvelope,
 } from '@/sharing/encode';
 import type { Envelope } from '@/sharing/envelope';
@@ -180,5 +182,30 @@ describe('round trips', () => {
 
   it('keeps the section fixture through a code', () => {
     expect(decoded(sectionEnvelope)).toEqual(sectionEnvelope);
+  });
+});
+
+describe('shareMode', () => {
+  it.each([
+    [0, 'all'],
+    [1800, 'all'],
+    [1801, 'noQr'],
+    [30000, 'noQr'],
+    [30001, 'fileOnly'],
+  ] as const)('gives the right mode for a link of %i characters', (length, mode) => {
+    expect(shareMode(length)).toBe(mode);
+  });
+});
+
+describe('shareFileName', () => {
+  it.each([
+    ['Shopping 9 Dec', 'listo-shopping-9-dec.json'],
+    ['Crème brûlée', 'listo-cr-me-br-l-e.json'],
+    ['Dinner / Pasta', 'listo-dinner-pasta.json'],
+    ['Pasta', 'listo-pasta.json'],
+    ['ñ', 'listo.json'],
+    ['', 'listo.json'],
+  ])('turns "%s" into %s', (name, fileName) => {
+    expect(shareFileName(name)).toBe(fileName);
   });
 });
