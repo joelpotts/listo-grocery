@@ -115,13 +115,17 @@ function handleClick(event: MouseEvent): void {
   background: transparent;
 }
 
+/*
+ * Hover and press darken text and fill together. Opacity blended the fill with the page and
+ * dropped white-on-accent below AA (about 4.0:1); brightness keeps every variant at 4.5:1 or more.
+ */
 @media (hover: hover) {
   .app-button:hover:not(:disabled) {
-    opacity: 0.92;
+    filter: brightness(0.92);
   }
 }
 
 .app-button:active:not(:disabled) {
-  opacity: 0.85;
+  filter: brightness(0.88);
 }
 </style>
