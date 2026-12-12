@@ -87,6 +87,12 @@ Extend `src/stores/importSession.ts` with `backup: Backup | null` (starts `null`
 - `src/db/maintenance.ts` has `countData(): Promise<DataCounts>` (record counts per table) and `deleteAllData()` (one transaction). Reuse `countData` for "is there anything to replace" checks where it fits. LST-20's `hasAnyData` is in `src/db/backup.ts`.
 - Zod runs with `jitless: true` (`src/domain/zodSetup.ts`, imported first by `envelope.ts` and `backupFormat.ts`), because the CSP has no `'unsafe-eval'`. Any new module that builds Zod schemas imports it first too.
 
+### As built in LST-19 (read before starting)
+
+- `onFileChosen` lives in `src/views/ImportView.vue`. It already reads files up to `MAX_JSON_FILE_BYTES` and uses `parseJsonFile`, which tells an envelope from a backup. Add the backup branch there.
+- `session.envelope` (a `shallowRef` in `src/stores/importSession.ts`) drives the preview: `ImportView` shows it when `session.envelope !== null`. Add the backup preview beside that branch.
+- `PageHeader` has an optional `eyebrow` prop (the small type label above the name), which fits the "Backup" label.
+
 ## Acceptance criteria
 - [ ] Backup journey (unnumbered, `tests/e2e/backup.spec.ts`, all three projects). Setup: `page.clock.setFixedTime(new Date('2026-12-09T12:00:00'))`; `page.addInitScript` deletes `navigator.share` and `navigator.canShare` so every export downloads; `seedDatabase(page, backupV1.data)` with `tests/fixtures/backup-v1.json`. Each download is caught with `page.waitForEvent('download')` and saved with `download.saveAs(testInfo.outputPath('<name>.json'))`. Steps:
   1. Settings → Export backup → `first.json`, named `listo-backup-2026-12-09.json`.

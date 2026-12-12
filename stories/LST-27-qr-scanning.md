@@ -85,6 +85,12 @@ Wording (`copy.ts`, Import group, PLAN §9.7): "Scan with camera", "Upload a QR 
 - Choosing among several cameras, torch, zoom.
 - Automating a real camera scan (manual check, PLAN §15.3).
 
+### As built in LST-19 (read before starting)
+
+- Errors: `src/stores/importSession.ts` types them as `ImportErrorKind` (`'unreadable' | 'newer_version' | 'too_large'`). Widen it with `'notListoQr' | 'noQrFound'` (not `AppErrorCode`), and add their texts to `copy.importErrors`. `showError(kind, slot)` puts scan errors in the alert slot under the buttons.
+- The scanner and image-upload cards go in the empty area before `PasteCodeCard` inside `.import-view__cards` in `src/views/ImportView.vue`. A recognised code calls the same path as Continue (the session's `showPreview`).
+- Page heading focus uses `src/composables/focusPageHeading.ts`.
+
 ## Acceptance criteria
 - [ ] J11: a PNG generated in the test with `qrcode` (`toBuffer`) from a share link built from `tests/fixtures/share-codes.ts` is uploaded with `setInputFiles`; the preview shows the right type, name and counts — E2E appended to `tests/e2e/sharing.spec.ts`, all three projects (WebKit uses the worker path)
 - [ ] Uploading a PNG of a QR with the text "hello" shows "This QR code isn't a Listo code."; a PNG with no QR and a file of random bytes named `x.png` both show "No QR code found in this picture." — E2E (same spec)
