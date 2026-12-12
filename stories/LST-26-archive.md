@@ -62,6 +62,11 @@ Fill the archived branch LST-13 left in `src/views/ListBuildView.vue`, as `src/c
 - `src/views/ListBuildView.vue` already has an archived branch: for a list with `status === 'archived'` it shows only a `PageHeader` with the list name and a back link to `/archive`, labelled `copy.archiveBackLabel`. Replace that branch with the read-only list. Don't add a second route.
 - `src/components/lists/ListItemRow.vue` has no read-only mode yet (its props are `item` and an optional `handle`). Add one, or render rows without the edit button, so the archived list opens no edit sheet.
 
+### As built in LST-14 and LST-15 (read before starting)
+
+- Shopping mode (`src/views/ListShopView.vue`) redirects an archived list from `/lists/:id/shop` to `/lists/:id`, so the read-only view only has to exist at that path.
+- `ListBuildView.vue` now wraps the active list in `.list-build__list` (it carries `data-toast-anchor`) with `LibraryPicker` beside it. The picker is mounted only for active lists. The archived branch is unchanged.
+
 ## Acceptance criteria
 - [ ] Archive lists archived lists newest `archivedAt` first with "Archived 9 Dec 2026 · 12 items" (also "1 item", "No items") — component test `tests/unit/views/ArchiveView.test.ts`
 - [ ] Empty archive shows "Lists you finish shopping end up here." with no button; loading shows neither rows nor the empty state — component test

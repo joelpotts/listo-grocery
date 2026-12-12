@@ -98,6 +98,11 @@ Prove the whole app meets PLAN §15 before release: every E2E journey passes on 
 - `createList(page)` in `tests/e2e/helpers/lists.ts` ends on the new list's build page (LST-13) and finishes the name with Done. To check the Lists screen afterwards, `page.goto('/')` first, as `settings.spec.ts` does.
 - Zod is configured with `jitless: true` (`src/domain/zodSetup.ts`) so that it never calls `new Function` under the CSP. The CSP self-test in `csp.spec.ts` must keep passing.
 
+### As built in LST-14 and LST-15 (read before starting)
+
+- An empty list shows two "Add from library" buttons (header and empty state). The e2e helper `openPicker(page)` in `tests/e2e/helpers/lists.ts` taps the first one.
+- Nobody has watched shopping mode's tick animation or its reduced-motion behaviour in a real browser yet. Check both here.
+
 ## Acceptance criteria
 - [ ] Journeys 1–12 pass on "Pixel 7", "iPhone 14" and "Desktop Chrome" with `--repeat-each=3` and `retries: 0`; only owner-declared skips, listed — `npm run test:e2e` summary in the report
 - [ ] `J9: data survives offline` (`offline.spec.ts`) and `J6: a duplicate of a ticked archived list is unticked` (`shopping.spec.ts`) exist and pass — E2E
