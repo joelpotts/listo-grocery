@@ -279,6 +279,31 @@ export const copy = {
   // --- Backup ---
   backupSaved: 'Backup saved',
   backupSaveFailed: "Couldn't save the backup. Try again.",
+  importBackup: 'Import backup',
+  backupTypeLabel: 'Backup',
+  restoreBackupTitle: 'Restore a backup',
+  replaceAllMyData: 'Replace all my data',
+  mergeBackupButton: 'Merge',
+  replaceAllDataTitle: 'Replace all data',
+  /** PLAN §10.4 step 1; `counts` are the current data. A part that is 0 is left out (§13.2 style). */
+  replaceConfirm: (counts: { sections: number; lists: number }): string => {
+    const parts: string[] = [];
+    if (counts.sections > 0) {
+      parts.push(counts.sections === 1 ? '1 section' : `${counts.sections} sections`);
+    }
+    if (counts.lists > 0) {
+      parts.push(counts.lists === 1 ? '1 list' : `${counts.lists} lists`);
+    }
+    const question = 'Replace all your data with this backup?';
+    return parts.length === 0
+      ? question
+      : `${question} Your ${parts.join(' and ')} will be deleted. A backup of your current data is saved first.`;
+  },
+  replaceConfirmButton: 'Replace',
+  replaceNotDone: 'Nothing was replaced. Save a backup of your current data first.',
+  backupRestored: 'Backup restored',
+  backupMerged: 'Backup merged',
+  mergeBackupFailed: 'Nothing was merged. Try again.',
 
   // --- Settings ---
   settingsTitle: 'Settings',

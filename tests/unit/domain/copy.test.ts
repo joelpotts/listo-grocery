@@ -129,4 +129,26 @@ describe('copy', () => {
     expect(copy.onListLabel(2)).toBe('On the list, quantity 2');
     expect(copy.noLibraryMatch('xyz')).toBe('Nothing in your library matches "xyz".');
   });
+
+  it.each([
+    [
+      { sections: 8, lists: 5 },
+      'Replace all your data with this backup? Your 8 sections and 5 lists will be deleted. A backup of your current data is saved first.',
+    ],
+    [
+      { sections: 2, lists: 0 },
+      'Replace all your data with this backup? Your 2 sections will be deleted. A backup of your current data is saved first.',
+    ],
+    [
+      { sections: 0, lists: 3 },
+      'Replace all your data with this backup? Your 3 lists will be deleted. A backup of your current data is saved first.',
+    ],
+    [{ sections: 0, lists: 0 }, 'Replace all your data with this backup?'],
+    [
+      { sections: 1, lists: 1 },
+      'Replace all your data with this backup? Your 1 section and 1 list will be deleted. A backup of your current data is saved first.',
+    ],
+  ])('replaceConfirm(%j)', (counts, expected) => {
+    expect(copy.replaceConfirm(counts)).toBe(expected);
+  });
 });
