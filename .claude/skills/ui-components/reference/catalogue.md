@@ -38,7 +38,8 @@ Last checked against the code: 2026-12-12 (LST-02, 03, 04, 06 built). Visual spe
 | Component | Status | Notes |
 |---|---|---|
 | `library/SectionRow`, `library/SubsectionRow`, `library/LibraryItemRow`, `library/ItemEditSheet`, `library/SectionFormSheet` | planned (LST-10, LST-11) | PLAN §7.2–7.3 |
-| `lists/ListRow`, `lists/ListCard`, `lists/ListItemRow`, `lists/ListItemEditSheet`, `lists/ArchivedList` | planned (LST-12, LST-13, LST-26) | PLAN §7.4–7.5, §7.8; `ListCard` is the ≥ 1024 px grid card (progress bar, Start shopping, ⋮, handle) |
+| `lists/ListRow`, `lists/ListCard` | exists (LST-12) | Props `list: ListSummary`, `handle: HandleBindings` (from `DragList`'s slot), `isFirst`, `isLast`; emit `action(ListMenuAction)` (`'duplicate' \| 'archive' \| 'moveUp' \| 'moveDown' \| 'delete'`, from `lists/listMenu.ts`, which also builds the menu items and is where LST-18 adds Share). `ListRow` is the < 1024 px row (handle, link with name and meta, ⋮); `ListCard` the ≥ 1024 px grid card (progress bar hidden at 0 items, Start shopping link, disabled button at 0 items). Rendered inside `DragList`'s `<li>`; `copy.listMeta` for the meta line |
+| `lists/ListItemRow`, `lists/ListItemEditSheet`, `lists/ArchivedList` | planned (LST-13, LST-26) | PLAN §7.4–7.5, §7.8; `ListCard` is the ≥ 1024 px grid card (progress bar, Start shopping, ⋮, handle) |
 | `library/LibraryLayout` | planned (LST-10) | ≥ 1024 px master-detail: sections column 360 px + detail `<RouterView>`; < 1024 px shows one screen at a time (PLAN §7.1, §7.2) |
 | `lists/LibraryPicker` | planned (LST-14) | Full-screen sheet < 1024 px; 400 px library column ≥ 1024 px, open by default, × hides; open state in the `picker` store (PLAN §7.5.5) |
 | `shopping/ShopRow`, `shopping/ShopProgress` | planned (LST-15) | Rows 60 px, 30 px round checkbox (PLAN §7.6, §8.6 #4) |
