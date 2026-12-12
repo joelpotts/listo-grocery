@@ -133,6 +133,11 @@ async function handleQuickAdd(name: string): Promise<void> {
   }
 }
 
+/** Runs after the menu has closed and given focus back to its ⋮ button, so the next focus sticks. */
+function afterMenuCloses(run: () => void): void {
+  void nextTick(() => nextTick(run));
+}
+
 function handleDeleteMenu(): void {
   const current = activeList.value;
   if (current === null) {
@@ -142,8 +147,7 @@ function handleDeleteMenu(): void {
     void actions.remove(current);
     return;
   }
-  // Let the menu close and give focus back to its ⋮ button first, so the dialog remembers it.
-  void nextTick(() => nextTick(() => (isDeleteOpen.value = true)));
+  afterMenuCloses(() => (isDeleteOpen.value = true));
 }
 
 function handleMenu(id: string): void {
@@ -152,7 +156,7 @@ function handleMenu(id: string): void {
     return;
   }
   const handlers: Record<ListBuildMenuAction, () => void> = {
-    rename: () => (isEditingName.value = true),
+    rename: () => afterMenuCloses(() => (isEditingName.value = true)),
     duplicate: () => void actions.duplicate(current),
     archive: () => void actions.archive(current),
     delete: handleDeleteMenu,
