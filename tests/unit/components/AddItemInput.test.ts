@@ -33,6 +33,21 @@ describe('AddItemInput', () => {
     wrapper.unmount();
   });
 
+  it('clear(text) keeps what was typed after that text was submitted', async () => {
+    const wrapper = mountInput();
+    const input = wrapper.get('input');
+    await input.setValue('Eggs');
+
+    (wrapper.vm as unknown as { clear: (submitted?: string) => void }).clear('Milk');
+    await wrapper.vm.$nextTick();
+
+    expect((input.element as HTMLInputElement).value).toBe('Eggs');
+    (wrapper.vm as unknown as { clear: (submitted?: string) => void }).clear('Eggs');
+    await wrapper.vm.$nextTick();
+    expect((input.element as HTMLInputElement).value).toBe('');
+    wrapper.unmount();
+  });
+
   it('emits nothing for whitespace-only text', async () => {
     const wrapper = mountInput();
     const input = wrapper.get('input');

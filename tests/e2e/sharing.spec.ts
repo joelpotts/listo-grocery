@@ -13,6 +13,8 @@ const sectionCode = codeFor({ v: 1, t: 'section', d: { n: 'Dinner', i: [['Rice']
 import { startGuards } from './helpers/guards';
 import { captureCopiedText, copyShareLink } from './helpers/share';
 import { seedDatabase } from './helpers/seed';
+import { addSubsection, createSection, sectionLinks } from './helpers/library';
+import { createList, openPicker } from './helpers/lists';
 
 const TIME = 1_765_450_800_000;
 
@@ -154,6 +156,43 @@ test.describe('sharing', () => {
 
     await guards.assertClean({ allowConsoleErrors: false });
     await otherDevice.close();
+  });
+
+  test("J7: an imported list groups items under sections the recipient doesn't have", async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-12-09T12:00:00'));
+    await captureCopiedText(page);
+    await createSection(page, 'Dinner');
+    await addSubsection(page, 'Dinner', 'Risotto', ['Rice', 'Parmesan']);
+    const listName = await createList(page);
+    await openPicker(page);
+    await page.getByRole('button', { name: /^Dinner/ }).click();
+    await page.getByRole('button', { name: 'Add Risotto', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('Added 2 from Risotto');
+    await page.goto('/');
+    const link = await copyShareLink(page, `More actions for ${listName}`);
+
+    // The recipient has none of the sender's sections: deleting all data makes this device that recipient.
+    await page.goto('/settings');
+    await page.getByRole('button', { name: 'Delete all data' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await dialog.getByLabel('Type delete').fill('DELETE');
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByText('All data deleted')).toBeVisible();
+
+    await page.goto(link);
+    await expect(page.getByRole('heading', { name: listName, level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Import here' }).click();
+    await page.getByRole('button', { name: 'Save as new list' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Dinner', level: 2 })).toBeVisible();
+    const group = page.getByRole('heading', { name: 'Dinner', level: 2 }).locator('..');
+    await expect(group.getByRole('button', { name: 'Rice', exact: true })).toBeVisible();
+    await expect(group.getByRole('button', { name: 'Parmesan', exact: true })).toBeVisible();
+
+    await page.goto('/library');
+    await expect(sectionLinks(page)).toHaveCount(0);
   });
 
   test('an opened link clears its hash and Back still works', async ({ page }) => {

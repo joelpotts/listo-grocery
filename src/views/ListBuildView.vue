@@ -202,7 +202,8 @@ async function handleQuickAdd(name: string): Promise<void> {
     quickAddError.value = result.error.message;
     return;
   }
-  quickAdd.value?.clear();
+  // Adding is async: keep anything typed since Enter.
+  quickAdd.value?.clear(name);
   if (result.value.kind === 'merged') {
     showMergeToast(result.value);
   }

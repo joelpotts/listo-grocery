@@ -40,8 +40,11 @@ function handleEnter(): void {
   }
 }
 
-function clear(): void {
-  text.value = '';
+/** Empties the field. With `submitted`, only if the field still holds that text (not newer typing). */
+function clear(submitted?: string): void {
+  if (submitted === undefined || text.value.trim() === submitted) {
+    text.value = '';
+  }
 }
 
 function focus(): void {

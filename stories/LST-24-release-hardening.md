@@ -122,3 +122,10 @@ Prove the whole app meets PLAN §15 before release: every E2E journey passes on 
 - [ ] Every fix has its own commit, and every app-code fix has a test that failed before it — commit list in the report
 - [ ] `npm run build` passes
 - [ ] `npm run lint && npm run typecheck && npm run test` and `npm run test:e2e` pass
+
+### As built in LST-24 (read before LST-25)
+
+- `docs/lighthouse.md` is written by `npm run lighthouse` (date, Lighthouse version, a Performance / Accessibility / Best Practices table for `/` and `/library`); copy it into the README. `lighthouse` 13.8.0 is pinned; `playwright.lighthouse.config.ts` previews the build on port 4299.
+- `tests/e2e/a11y.spec.ts` waits for `document.getAnimations()` to finish before each axe scan: a scan during the tick animation or a sheet transition reads blended colours and reported false contrast failures.
+- `tests/e2e/responsive.spec.ts` covers the ten routes of the axe table at 360, 768 and 1280 px (Desktop Chrome only).
+- Shopping mode's tick animation was watched in Chromium: 80 ms fill, then a 120 ms fade and collapse (200 ms in total, PLAN §8.6 #4); with `prefers-reduced-motion: reduce` it finishes within one frame.
