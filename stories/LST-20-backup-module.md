@@ -120,6 +120,13 @@ Planned in LST-07: `db`, `now()`, `setMeta`, types, `Result`, `nameKey`, `resetD
 - Settings Backup card and Export button (LST-21), backup preview, Replace confirm dialog, "Backup restored" / "Backup merged" / "Nothing was replaced…" toasts and navigation (LST-28), the backup reminder banner (LST-21).
 - Backing up preferences (`meta`) (P16).
 
+### As built in LST-17 (read before starting)
+- `src/db/importRepo.ts`: `mergeListItemsInto(listId, items: readonly ListItemInput[]): Promise<{ added: number; changed: number }>` and `mergeSectionInto(sectionId, d: SharedSection): Promise<{ created: number }>`; `ListItemInput` is re-exported there.
+- Both join the caller's transaction. They only check that **a** transaction is running, not that it includes their tables: your transaction must include `lists, listItems` (list merge) and `sections, subsections, items` (section merge), or Dexie fails part-way with its own error. They throw `…: not found` for an unknown id, and don't refuse archived lists.
+- Items appended by `mergeListItemsInto` are always unticked. Lists that backup Merge **adds** (no clash) keep their ticks (D14): write those yourself, not through `mergeListItemsInto`.
+- Neither calls `noteFirstData()`; call it after your transaction commits when something was created.
+- `tests/unit/helpers/db.ts` has `readDataTables()` (all five data tables) for deep-equal checks.
+
 ### As built in LST-16 (read before starting)
 - `src/sharing/envelope.ts`: `Envelope`, `ListEnvelope`, `SectionEnvelope`, `SubsectionEnvelope`, `SharedListItem`, `SharedLibItem`, `SharedSection`, `SharedSubsection`, `SharedSource`, `MAX_IMPORT_ITEMS` (2000), `validateEnvelope(json): Result<Envelope>` (structure checked with Zod 4, then cleaned in plain functions: trims and cuts names, de-duplicates, strips unknown keys).
 - `src/sharing/encode.ts`: `listToEnvelope`, `sectionToEnvelope(sectionId)`, `subsectionToEnvelope(subsectionId)` (async, read through repos), `encodeEnvelope(envelope): string`, `buildShareLink(code, origin = window.location.origin)`.
