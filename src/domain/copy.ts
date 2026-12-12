@@ -145,6 +145,31 @@ export const copy = {
       : `${name} is already on the list (from ${from})`,
   addedToast: (name: string): string => `Added ${name}`,
   removedToast: (name: string): string => `Removed ${name}`,
+  addFromLibrary: 'Add from library',
+  addButton: 'Add',
+  searchLibrary: 'Search your library',
+  clearSearch: 'Clear search',
+  addItemLabel: (name: string): string => `Add ${name}`,
+  addSubsectionLabel: (name: string): string => `Add ${name}`,
+  onListMark: (quantity: number): string => `✓ ×${quantity}`,
+  onListLabel: (quantity: number): string => `On the list, quantity ${quantity}`,
+  noLibraryMatch: (query: string): string => `Nothing in your library matches "${query}".`,
+  pickerEmptyLibrary: 'Your library is empty. Add sections in your Library.',
+  subsectionAddedToast: (result: {
+    added: number;
+    merged: number;
+    subsectionName: string;
+  }): string => {
+    const { added, merged, subsectionName } = result;
+    if (added === 0) {
+      return merged === 1
+        ? `1 from ${subsectionName} is already on the list`
+        : `All ${merged} from ${subsectionName} are already on the list`;
+    }
+    return merged === 0
+      ? `Added ${added} from ${subsectionName}`
+      : `Added ${added} from ${subsectionName} · ${merged} already on the list`;
+  },
 
   // --- Shopping ---
 

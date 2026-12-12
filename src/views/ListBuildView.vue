@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import AddItemInput from '@/components/AddItemInput.vue';
@@ -8,6 +8,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import BottomBar from '@/components/BottomBar.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import LibraryPicker from '@/components/lists/LibraryPicker.vue';
 import ListItemEditSheet from '@/components/lists/ListItemEditSheet.vue';
 import ListItems from '@/components/lists/ListItems.vue';
 import { isListBuildMenuAction, LIST_BUILD_MENU_ITEMS } from '@/components/lists/listBuildMenu';
@@ -20,6 +21,7 @@ import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useListBuildActions } from '@/composables/useListBuildActions';
 import { useListData } from '@/composables/useListData';
 import { useListView } from '@/composables/useListView';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useMergeToast } from '@/composables/useMergeToast';
 import { useUndo } from '@/composables/useUndo';
 import { addAdHocItem, changeQuantity, renameList, reorderListItems } from '@/db/listsRepo';
@@ -27,6 +29,10 @@ import type { Snapshot } from '@/db/snapshots';
 import { copy } from '@/domain/copy';
 import { groupListItems } from '@/domain/grouping';
 import type { ListItem, ListView } from '@/domain/types';
+import { usePickerStore } from '@/stores/picker';
+
+/** Below this width the Add from library button shows its label only (PLAN §8.6 #2). */
+const LABEL_ONLY_BELOW_PX = 390;
 
 const route = useRoute();
 const { isWide } = useBreakpoints();
@@ -36,6 +42,8 @@ const { listView, setListView } = useListView();
 const actions = useListBuildActions();
 const { showMergeToast } = useMergeToast();
 const undo = useUndo();
+const picker = usePickerStore();
+const showsButtonIcon = useMediaQuery(`(min-width: ${LABEL_ONLY_BELOW_PX}px)`);
 
 const isEditingName = ref(false);
 const nameError = ref<string | undefined>(undefined);
@@ -44,6 +52,8 @@ const isDeleteOpen = ref(false);
 const isSheetOpen = ref(false);
 const sheetItemId = ref<string | undefined>(undefined);
 const quickAdd = useTemplateRef<InstanceType<typeof AddItemInput>>('quickAdd');
+const libraryButton = useTemplateRef<InstanceType<typeof AppButton>>('libraryButton');
+const libraryPicker = useTemplateRef<InstanceType<typeof LibraryPicker>>('libraryPicker');
 // Where focus goes once the items change after a delete or an Undo (PLAN §8.5).
 let focusAfterRemovalId: string | null | undefined;
 let removedItemId: string | undefined;
@@ -93,6 +103,56 @@ watch(isEditingName, (isEditing) => {
     nameError.value = undefined;
   }
 });
+
+// PLAN §7.5.5: a route change closes the sheet; widening turns an open sheet into the column.
+watch(
+  () => route.fullPath,
+  () => {
+    picker.isSheetOpen = false;
+  },
+);
+
+watch(isWide, (isNowWide) => {
+  if (isNowWide && picker.isSheetOpen) {
+    picker.isSheetOpen = false;
+    picker.isColumnOpen = true;
+  }
+});
+
+onBeforeUnmount(() => {
+  picker.isSheetOpen = false;
+});
+
+async function focusLibrarySearch(): Promise<void> {
+  await nextTick();
+  libraryPicker.value?.focusSearch();
+}
+
+/** The header button: opens the sheet, or shows and hides the column (pressed while open). */
+function handleLibraryButton(): void {
+  if (!isWide.value) {
+    picker.open();
+    return;
+  }
+  picker.toggle();
+  if (picker.isColumnOpen) {
+    void focusLibrarySearch();
+  }
+}
+
+/** The empty state's button: opens the picker, or moves to the search box of the open column. */
+function handleEmptyStateButton(): void {
+  picker.open();
+  if (isWide.value) {
+    void focusLibrarySearch();
+  }
+}
+
+async function handleColumnDismiss(): Promise<void> {
+  picker.close();
+  await nextTick();
+  (libraryButton.value?.$el as HTMLElement | undefined)?.focus();
+}
 
 function rowButton(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-list-item-button="${id}"]`);
@@ -194,97 +254,127 @@ async function handleReorder(orderedIds: string[]): Promise<void> {
 
 <template>
   <div class="list-build">
-    <MissingState
-      v-if="list === null"
-      :message="copy.listMissing"
-      :action-label="copy.goToLists"
-      to="/"
-    />
-    <!-- Archived branch: LST-26 replaces this header with the read-only list. -->
-    <PageHeader
-      v-else-if="list !== undefined && list.status === 'archived'"
-      :title="list.name"
-      back-to="/archive"
-      :back-label="copy.archiveBackLabel"
-    />
-    <template v-else-if="activeList !== null && items !== undefined && sections !== undefined">
+    <div class="list-build__list" data-toast-anchor>
+      <MissingState
+        v-if="list === null"
+        :message="copy.listMissing"
+        :action-label="copy.goToLists"
+        to="/"
+      />
+      <!-- Archived branch: LST-26 replaces this header with the read-only list. -->
       <PageHeader
-        v-model:editing="isEditingName"
-        :title="activeList.name"
-        :meta="copy.listMeta(items.length, checkedCount)"
-        back-to="/"
-        :back-label="copy.navLists"
-        editable
-        :edit-label="copy.listNameLabel"
-        :edit-error="nameError"
-        @rename="handleRename"
-      >
-        <template #actions>
+        v-else-if="list !== undefined && list.status === 'archived'"
+        :title="list.name"
+        back-to="/archive"
+        :back-label="copy.archiveBackLabel"
+      />
+      <template v-else-if="activeList !== null && items !== undefined && sections !== undefined">
+        <PageHeader
+          v-model:editing="isEditingName"
+          :title="activeList.name"
+          :meta="copy.listMeta(items.length, checkedCount)"
+          back-to="/"
+          :back-label="copy.navLists"
+          editable
+          :edit-label="copy.listNameLabel"
+          :edit-error="nameError"
+          @rename="handleRename"
+        >
+          <template #actions>
+            <AppButton
+              v-if="isWide"
+              variant="primary"
+              :to="`/lists/${activeList.id}/shop`"
+              :disabled="items.length === 0"
+            >
+              <template #icon><AppIcon name="start-shopping" /></template>
+              {{ copy.startShopping }}
+            </AppButton>
+            <RowMenu
+              :label="copy.moreActionsFor(activeList.name)"
+              :items="[...LIST_BUILD_MENU_ITEMS]"
+              @select="handleMenu"
+            />
+          </template>
+        </PageHeader>
+
+        <div class="list-build__add-row">
+          <div class="list-build__quick-add">
+            <AddItemInput
+              ref="quickAdd"
+              :label="copy.quickAddLabel"
+              :placeholder="copy.quickAddPlaceholder"
+              :error="quickAddError"
+              @input="quickAddError = undefined"
+              @submit="handleQuickAdd"
+            />
+          </div>
           <AppButton
-            v-if="isWide"
+            ref="libraryButton"
+            :pressed="isWide ? picker.isColumnOpen : undefined"
+            @click="handleLibraryButton"
+          >
+            <template v-if="showsButtonIcon" #icon><AppIcon name="library" /></template>
+            {{ copy.addFromLibrary }}
+          </AppButton>
+        </div>
+
+        <template v-if="items.length > 0">
+          <SegmentedControl
+            v-model="viewModel"
+            :options="viewOptions"
+            :label="copy.listViewLabel"
+          />
+          <ListItems
+            :view="listView"
+            :items="items"
+            :groups="groups"
+            @edit="handleEdit"
+            @change-quantity="handleChangeQuantity"
+            @reorder="handleReorder"
+          />
+        </template>
+        <EmptyState v-else :message="copy.listBuildEmpty">
+          <template #action>
+            <AppButton variant="primary" @click="handleEmptyStateButton">
+              {{ copy.addFromLibrary }}
+            </AppButton>
+          </template>
+        </EmptyState>
+
+        <BottomBar>
+          <AppButton
             variant="primary"
+            size="lg"
             :to="`/lists/${activeList.id}/shop`"
             :disabled="items.length === 0"
           >
             <template #icon><AppIcon name="start-shopping" /></template>
             {{ copy.startShopping }}
           </AppButton>
-          <RowMenu
-            :label="copy.moreActionsFor(activeList.name)"
-            :items="[...LIST_BUILD_MENU_ITEMS]"
-            @select="handleMenu"
-          />
-        </template>
-      </PageHeader>
+        </BottomBar>
 
-      <AddItemInput
-        ref="quickAdd"
-        :label="copy.quickAddLabel"
-        :placeholder="copy.quickAddPlaceholder"
-        :error="quickAddError"
-        @input="quickAddError = undefined"
-        @submit="handleQuickAdd"
-      />
-
-      <template v-if="items.length > 0">
-        <SegmentedControl v-model="viewModel" :options="viewOptions" :label="copy.listViewLabel" />
-        <ListItems
-          :view="listView"
-          :items="items"
-          :groups="groups"
-          @edit="handleEdit"
-          @change-quantity="handleChangeQuantity"
-          @reorder="handleReorder"
+        <ListItemEditSheet
+          v-model:open="isSheetOpen"
+          :item="sheetItem"
+          @deleted="handleItemDeleted"
+        />
+        <ConfirmDialog
+          v-model:open="isDeleteOpen"
+          :title="copy.deleteListTitle"
+          :message="copy.deleteListConfirm(activeList.name, items.length)"
+          :confirm-label="copy.delete"
+          danger
+          @confirm="handleConfirmDelete"
         />
       </template>
-      <EmptyState v-else :message="copy.listBuildEmpty" />
-
-      <BottomBar>
-        <AppButton
-          variant="primary"
-          size="lg"
-          :to="`/lists/${activeList.id}/shop`"
-          :disabled="items.length === 0"
-        >
-          <template #icon><AppIcon name="start-shopping" /></template>
-          {{ copy.startShopping }}
-        </AppButton>
-      </BottomBar>
-
-      <ListItemEditSheet
-        v-model:open="isSheetOpen"
-        :item="sheetItem"
-        @deleted="handleItemDeleted"
-      />
-      <ConfirmDialog
-        v-model:open="isDeleteOpen"
-        :title="copy.deleteListTitle"
-        :message="copy.deleteListConfirm(activeList.name, items.length)"
-        :confirm-label="copy.delete"
-        danger
-        @confirm="handleConfirmDelete"
-      />
-    </template>
+    </div>
+    <LibraryPicker
+      v-if="activeList !== null"
+      ref="libraryPicker"
+      :list-id="activeList.id"
+      @dismiss="handleColumnDismiss"
+    />
   </div>
 </template>
 
@@ -293,16 +383,47 @@ async function handleReorder(orderedIds: string[]): Promise<void> {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-12);
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
 }
 
-/* PLAN §8.1: from 1024 px the list column stays at the left and LST-14 adds the library column. */
+.list-build__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.list-build__add-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.list-build__quick-add {
+  flex: 1;
+  min-width: 0;
+}
+
+/* PLAN §8.1, D12: from 1024 px the list column (720 px) stays at the left with the library column (400 px) beside it. */
 @media (min-width: 64rem) {
   .list-build {
+    flex-direction: row;
+    gap: var(--space-24);
+    align-items: flex-start;
+    max-width: none;
     margin: 0;
+  }
+
+  .list-build__list {
+    flex: 0 1 var(--content-max);
+    align-self: stretch;
+  }
+
+  .list-build :deep(.library-picker) {
+    flex: 0 0 var(--library-column);
   }
 }
 </style>
