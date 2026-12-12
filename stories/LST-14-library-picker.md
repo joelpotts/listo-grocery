@@ -117,6 +117,14 @@ Reuse, don't redefine: `addedToast`, `mergedToast`, "+1", `useMergeToast` (LST-1
 - `PageHeader` props: `title`, `meta?`, `backTo?`, `backLabel?`, `showBack?` (emits `back`), `editable?`, `editLabel?`, `editError?`, `v-model:editing`, `level?: 1 | 2`, `inPage?`; emits `rename(name)`; slots `actions`, `aside`. Views never use its store (`usePageHeaderStore`). `BottomBar` has a default slot only and renders nothing from 1024 px.
 - `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
 
+### As built in LST-13 (read before starting)
+
+- `src/views/ListBuildView.vue` wraps everything in `.list-build` (a flex column, `max-width: var(--content-max)`, centred below 1024 px and left-aligned from 1024 px). The library column goes beside it from 1024 px; the CSS comment there marks the spot.
+- `src/composables/useMergeToast.ts`: `useMergeToast().showMergeToast({ item, existingSourceLabel })` shows "Parmesan is already on the list (from Risotto)" with **+1** (disabled at quantity 99). Use it for a picker add that returns `merged`, instead of a second copy.
+- `src/composables/useListData.ts` gives the list, its items and the sections live, and hides the previous list's results when the id changes. `useListBuildActions.ts` holds the build-mode actions.
+- The toast centres over the last `[data-toast-anchor]` element (LST-05). Today only `AppShell`'s page has one. If the toast should sit over the list column when the picker is open, put `data-toast-anchor` on `.list-build`.
+- Duplicate and merge messages name the stored item ("Parmesan", not the typed "parmesan"; user decision after LST-13).
+
 ## Acceptance criteria
 - [ ] The accordion shows sections collapsed with counts. Expanding Dinner shows its direct items, then Risotto and Pasta. The subsection's **Add** is outside its toggle button and disabled for an empty subsection — component test `tests/unit/components/LibraryPicker.test.ts`.
 - [ ] Search "parm" lists both Parmesans with paths "Dinner › Risotto" and "Dinner › Pasta". "creme" finds "Crème fraîche". "xyz" shows `Nothing in your library matches "xyz".`. Clearing restores the previously expanded rows — component test.

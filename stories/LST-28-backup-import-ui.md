@@ -81,6 +81,12 @@ Extend `src/stores/importSession.ts` with `backup: Backup | null` (starts `null`
 - `exportBackup({ silent: true })` returns `'saved'` even if `lastBackupAt` couldn't be recorded, so Replace all goes ahead then.
 - The `unreadable` text is LST-16's "This code couldn't be read. Ask for a new one.", which reads oddly for a file; decide in this story whether a file-specific text is needed (PLAN §13 first).
 
+### As built in LST-21 (read before starting)
+
+- Settings › Backup is `src/components/settings/BackupCard.vue` (Export backup button, then the "Last backup" line). Add **Import backup** there.
+- `src/db/maintenance.ts` has `countData(): Promise<DataCounts>` (record counts per table) and `deleteAllData()` (one transaction). Reuse `countData` for "is there anything to replace" checks where it fits. LST-20's `hasAnyData` is in `src/db/backup.ts`.
+- Zod runs with `jitless: true` (`src/domain/zodSetup.ts`, imported first by `envelope.ts` and `backupFormat.ts`), because the CSP has no `'unsafe-eval'`. Any new module that builds Zod schemas imports it first too.
+
 ## Acceptance criteria
 - [ ] Backup journey (unnumbered, `tests/e2e/backup.spec.ts`, all three projects). Setup: `page.clock.setFixedTime(new Date('2026-12-09T12:00:00'))`; `page.addInitScript` deletes `navigator.share` and `navigator.canShare` so every export downloads; `seedDatabase(page, backupV1.data)` with `tests/fixtures/backup-v1.json`. Each download is caught with `page.waitForEvent('download')` and saved with `download.saveAs(testInfo.outputPath('<name>.json'))`. Steps:
   1. Settings → Export backup → `first.json`, named `listo-backup-2026-12-09.json`.

@@ -47,6 +47,11 @@ Manual checks to add to the README checklist:
 - "No reload on update" (LST-22 story, Manual checks).
 - iPhone (real device): Settings → Export backup opens the share sheet. The share call happens after IndexedDB reads, so Safari may refuse it as no longer user-activated and fall back to a download (LST-20 code review). Also check a desktop Safari download saves the full file.
 
+### As built in LST-21 (read before starting)
+
+- README Decisions has an LST-21 line on Zod `jitless: true` (CSP without `'unsafe-eval'`). Keep it, or describe it in the security section if you move it.
+- Settings › About shows the version (`__APP_VERSION__`) and the build date (`__BUILD_DATE__`, set in `vite.config.ts` and `vitest.config.ts`).
+
 ## Acceptance criteria
 - [ ] The README has the 12 sections in the order above — manual check against this story
 - [ ] Every `- LST-NN:` line that was in the stub's Decisions section is still there, unchanged — `git diff` shows only additions around them

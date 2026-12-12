@@ -93,6 +93,11 @@ Prove the whole app meets PLAN §15 before release: every E2E journey passes on 
 - Pages in contexts made with `browser.newContext()` are not watched by the guard; extend `tests/e2e/helpers/guards.ts` if a journey needs it.
 - `vite.config.ts` has a `listo-no-eval-global` plugin that replaces vuedraggable's `new Function("return this")()` with `globalThis` (the CSP blocks eval). The vendor chunk (`useLiveQuery-*.js`, ~194 KB) also contains Vue template-compiler code pulled in by vuedraggable's UMD build; check bundle size here and consider resolving vuedraggable to an ESM build or aliasing `vue` if it matters for Lighthouse.
 
+### As built in LST-13 and LST-21 (read before starting)
+
+- `createList(page)` in `tests/e2e/helpers/lists.ts` ends on the new list's build page (LST-13) and finishes the name with Done. To check the Lists screen afterwards, `page.goto('/')` first, as `settings.spec.ts` does.
+- Zod is configured with `jitless: true` (`src/domain/zodSetup.ts`) so that it never calls `new Function` under the CSP. The CSP self-test in `csp.spec.ts` must keep passing.
+
 ## Acceptance criteria
 - [ ] Journeys 1–12 pass on "Pixel 7", "iPhone 14" and "Desktop Chrome" with `--repeat-each=3` and `retries: 0`; only owner-declared skips, listed — `npm run test:e2e` summary in the report
 - [ ] `J9: data survives offline` (`offline.spec.ts`) and `J6: a duplicate of a ticked archived list is unticked` (`shopping.spec.ts`) exist and pass — E2E

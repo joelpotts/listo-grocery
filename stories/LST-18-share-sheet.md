@@ -123,6 +123,11 @@ Built on `AppSheet` (bottom sheet < 1024 px, centred 480 px dialog ≥ 1024 px; 
 - Lists screen menu: add Share to `listMenuItems()` in `src/components/lists/listMenu.ts` and extend `ListMenuAction`; `ListsView.vue` handles the action.
 - Library section menu: add Share to the `menuItems` array in `src/components/library/SectionRow.vue`, with an emitted event that `SectionsScreen.vue` handles.
 
+### As built in LST-11 and LST-13 (read before starting)
+
+- List build menu: `src/components/lists/listBuildMenu.ts` exports `ListBuildMenuAction` (`'rename' | 'duplicate' | 'archive' | 'delete'`), `isListBuildMenuAction` and `LIST_BUILD_MENU_ITEMS`. Add `'share'` to all three, in PLAN §7.5.1 order, and handle it in `ListBuildView.vue`.
+- Section menu: `MENU_ITEMS` in `src/views/SectionView.vue` (Edit, Sort A–Z, Delete). Subsection menu: the `menuItems` computed in `src/components/library/SubsectionRow.vue` (Edit, Sort A–Z, Move up, Move down, Delete). Add Share to each in the order this story gives.
+
 ## Acceptance criteria
 - [ ] Share appears in the six places above, in the listed order, and opens the sheet for that list, section or subsection — component tests per menu owner + E2E below
 - [ ] `shareMode` returns `all` at 1,800, `noQr` at 1,801 and 30,000, `fileOnly` at 30,001 — unit test `tests/unit/sharing/encode.test.ts`

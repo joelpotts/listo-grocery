@@ -86,6 +86,11 @@ A tick or edit made in another tab (or from build mode in another window) update
 - `useBreakpoints()` (`src/composables/useBreakpoints.ts`) and `useStandalone()` exist. In unit tests, `mockViewport(widthPx, { isStandalone })` from `tests/unit/components/mockMatchMedia.ts` answers each media query by width.
 - The `shop` route has `hideNav`: no app bar, menu or navbar. `ListShopView` uses `PageHeader` with `inPage`, so it must supply Back itself (`backTo` to the list, or `showBack` plus a `back` handler).
 
+### As built in LST-13 (read before starting)
+
+- `src/composables/useListView.ts`: `useListView()` returns `{ listView, setListView }`, live from `meta.listView`, default `'grouped'`. Shopping mode reads the same setting; don't add a second one.
+- `src/composables/useListData.ts` (list, items, sections, live; ignores a stale list id) and `src/components/lists/ListItems.vue` (grouped and flat rendering in build mode) are there to reuse or follow.
+
 ## Acceptance criteria
 - [ ] An archived list and an empty active list both redirect to `/lists/:id`; an unknown id shows "This list no longer exists." — component tests `tests/unit/views/ListShopView.test.ts`
 - [ ] No Menu button and no navbar on this route at 360x640, 800x900 and 1280x820 — component test plus `run-app` screenshots
