@@ -20,6 +20,10 @@ const PROJECTS = ['Desktop Chrome', 'Pixel 7'];
 /** Fails on a serious or critical violation; the message names the rule and the failing nodes. */
 async function expectNoSeriousViolations(page: Page): Promise<void> {
   // A scan in the middle of a transition (the tick animation, a sheet sliding in) reads blended colours.
+  // Two frames first: a transition that was just triggered registers on the next frame.
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
   await page.waitForFunction(() => document.getAnimations().length === 0);
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const serious = results.violations
