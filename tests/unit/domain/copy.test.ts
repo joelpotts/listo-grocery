@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { copy } from '@/domain/copy';
+import type { ImportChoice } from '@/domain/types';
+
+type ImportKind = 'list' | 'section' | 'subsection';
 
 describe('copy', () => {
   it.each([
@@ -48,5 +51,22 @@ describe('copy', () => {
     ['defaultListBase', copy.defaultListBase(9, 'Dec'), 'Shopping 9 Dec'],
   ])('%s', (_key, actual, expected) => {
     expect(actual).toBe(expected);
+  });
+
+  it.each<[ImportKind, ImportChoice, string, string | undefined, string]>([
+    ['list', 'new', 'Shopping 9 Dec', undefined, 'Saved Shopping 9 Dec'],
+    ['list', 'merge', 'Shopping 9 Dec', undefined, 'Merged into Shopping 9 Dec'],
+    ['list', 'replace', 'Shopping 9 Dec', undefined, 'Replaced Shopping 9 Dec'],
+    ['list', 'keepBoth', 'Shopping 9 Dec (2)', undefined, 'Saved Shopping 9 Dec (2)'],
+    ['section', 'new', 'Dinner', undefined, 'Added Dinner to the library'],
+    ['section', 'merge', 'Dinner', undefined, 'Merged into Dinner'],
+    ['section', 'replace', 'Dinner', undefined, 'Replaced Dinner'],
+    ['section', 'keepBoth', 'Dinner (2)', undefined, 'Added Dinner (2) to the library'],
+    ['subsection', 'new', 'Risotto', 'Dinner', 'Added Risotto to Dinner'],
+    ['subsection', 'merge', 'Risotto', 'Dinner', 'Merged into Risotto'],
+    ['subsection', 'replace', 'Risotto', 'Dinner', 'Replaced Risotto'],
+    ['subsection', 'keepBoth', 'Risotto (2)', 'Dinner', 'Added Risotto (2) to Dinner'],
+  ])('importToast(%s, %s)', (kind, choice, name, sectionName, expected) => {
+    expect(copy.importToast(kind, choice, name, sectionName)).toBe(expected);
   });
 });
