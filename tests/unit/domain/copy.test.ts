@@ -12,6 +12,9 @@ describe('copy', () => {
     ['goToLists', copy.goToLists, 'Go to lists'],
     ['goToLibrary', copy.goToLibrary, 'Go to library'],
     ['listMissing', copy.listMissing, 'This list no longer exists.'],
+    ['undo', copy.undo, 'Undo'],
+    ['restored', copy.restored, 'Restored'],
+    ['undoFailed', copy.undoFailed, "Couldn't undo that."],
     ['sectionMissing', copy.sectionMissing, 'This section no longer exists.'],
   ])('%s', (_key, actual, expected) => {
     expect(actual).toBe(expected);

@@ -28,3 +28,4 @@ Node 24
 
 - LST-01: Dependencies are pinned to exact versions (.npmrc save-exact).
 - LST-02: Icons are copied from Lucide 1.90.0 (ISC License, with parts derived from Feather under the MIT License) into src/components/icons.ts; licence in src/components/icons.LICENSE.txt.
+- LST-05: `ToastHost` centres over the last `[data-toast-anchor]` element on every width (the page container is full width on phones); `restoreSnapshot` refuses a restore whose name is taken in its scope (D15) with `UndoConflictError`.
