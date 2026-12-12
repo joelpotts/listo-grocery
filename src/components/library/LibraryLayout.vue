@@ -56,15 +56,11 @@ const isMasterOnly = computed(() => isWide.value && isEmpty && !hasSelection.val
   flex: 1;
   flex-direction: column;
   width: 100%;
-  max-width: var(--content-max);
-  margin: 0 auto;
 }
 
 .library-layout--wide {
   flex-direction: row;
   gap: var(--space-24);
-  max-width: none;
-  margin: 0;
 }
 
 .library-layout__master {
