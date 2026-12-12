@@ -1,0 +1,194 @@
+{
+  "app": "listo",
+  "kind": "backup",
+  "v": 1,
+  "exportedAt": 1796821200000,
+  "appVersion": "1.0.0",
+  "data": {
+    "sections": [
+      {
+        "id": "sec-breakfast",
+        "name": "Breakfast",
+        "note": "Weekdays",
+        "order": 0,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "sec-dinner",
+        "name": "Dinner",
+        "order": 1,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "sec-cleaning",
+        "name": "Cleaning",
+        "order": 2,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      }
+    ],
+    "subsections": [
+      {
+        "id": "sub-risotto",
+        "sectionId": "sec-dinner",
+        "name": "Risotto",
+        "order": 0,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "sub-pasta",
+        "sectionId": "sec-dinner",
+        "name": "Pasta",
+        "order": 1,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      }
+    ],
+    "items": [
+      {
+        "id": "item-oats",
+        "sectionId": "sec-breakfast",
+        "subsectionId": null,
+        "name": "Oats",
+        "order": 0,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "item-rice",
+        "sectionId": "sec-dinner",
+        "subsectionId": "sub-risotto",
+        "name": "Rice",
+        "order": 0,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "item-stock",
+        "sectionId": "sec-dinner",
+        "subsectionId": "sub-risotto",
+        "name": "Chicken stock",
+        "order": 1,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "item-parmesan-risotto",
+        "sectionId": "sec-dinner",
+        "subsectionId": "sub-risotto",
+        "name": "Parmesan",
+        "order": 2,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "item-spaghetti",
+        "sectionId": "sec-dinner",
+        "subsectionId": "sub-pasta",
+        "name": "Spaghetti",
+        "order": 0,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "item-parmesan-pasta",
+        "sectionId": "sec-dinner",
+        "subsectionId": "sub-pasta",
+        "name": "Parmesan",
+        "order": 1,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      },
+      {
+        "id": "item-sponges",
+        "sectionId": "sec-cleaning",
+        "subsectionId": null,
+        "name": "Sponges",
+        "order": 0,
+        "createdAt": 1793534400000,
+        "updatedAt": 1793534400000
+      }
+    ],
+    "lists": [
+      {
+        "id": "list-dec-9",
+        "name": "Shopping 9 Dec",
+        "status": "active",
+        "order": 0,
+        "createdAt": 1796817600000,
+        "updatedAt": 1796819400000
+      },
+      {
+        "id": "list-dec-2",
+        "name": "Shopping 2 Dec",
+        "status": "archived",
+        "order": 0,
+        "createdAt": 1796212800000,
+        "updatedAt": 1796220000000,
+        "archivedAt": 1796220000000
+      }
+    ],
+    "listItems": [
+      {
+        "id": "li-rice",
+        "listId": "list-dec-9",
+        "name": "Rice",
+        "nameKey": "rice",
+        "quantity": 2,
+        "checked": true,
+        "checkedAt": 1796819400000,
+        "sources": [
+          {
+            "sectionName": "Dinner",
+            "subsectionName": "Risotto"
+          }
+        ],
+        "order": 0,
+        "createdAt": 1796817600000,
+        "updatedAt": 1796819400000
+      },
+      {
+        "id": "li-batteries",
+        "listId": "list-dec-9",
+        "name": "Batteries",
+        "nameKey": "batteries",
+        "note": "AA",
+        "quantity": 1,
+        "checked": false,
+        "sources": [],
+        "order": 1,
+        "createdAt": 1796817600000,
+        "updatedAt": 1796817600000
+      },
+      {
+        "id": "li-milk",
+        "listId": "list-dec-2",
+        "name": "Milk",
+        "nameKey": "milk",
+        "quantity": 1,
+        "checked": true,
+        "checkedAt": 1796216400000,
+        "sources": [],
+        "order": 0,
+        "createdAt": 1796212800000,
+        "updatedAt": 1796216400000
+      },
+      {
+        "id": "li-bread",
+        "listId": "list-dec-2",
+        "name": "Bread",
+        "nameKey": "bread",
+        "quantity": 1,
+        "checked": true,
+        "checkedAt": 1796216400000,
+        "sources": [],
+        "order": 1,
+        "createdAt": 1796212800000,
+        "updatedAt": 1796216400000
+      }
+    ]
+  }
+}

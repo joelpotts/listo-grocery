@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetClock } from '@/db/clock';
-import { noteFirstData } from '@/db/firstData';
+import { noteFirstData, requestPersistenceOnce } from '@/db/firstData';
 import { getMeta } from '@/db/metaRepo';
+import { db } from '@/db/schema';
 
 import { fixedClock, resetDb } from '../helpers/db';
 
@@ -10,6 +11,7 @@ beforeEach(resetDb);
 afterEach(() => {
   resetClock();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('noteFirstData', () => {
@@ -50,5 +52,17 @@ describe('noteFirstData', () => {
     await expect(noteFirstData()).resolves.toBeUndefined();
 
     expect(await getMeta('persistRequested')).toBe(true);
+  });
+});
+
+describe('requestPersistenceOnce', () => {
+  it('does not throw when recording persistRequested fails', async () => {
+    vi.stubGlobal('navigator', {});
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(db.meta, 'put').mockRejectedValueOnce(new Error('boom'));
+
+    await expect(requestPersistenceOnce()).resolves.toBeUndefined();
+
+    expect(await getMeta('persistRequested')).toBeUndefined();
   });
 });

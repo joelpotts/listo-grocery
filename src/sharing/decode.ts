@@ -1,7 +1,9 @@
 import { decompressFromEncodedURIComponent } from 'lz-string';
 
+import { isBackupLike, validateBackup } from '@/domain/backupFormat';
+import type { Backup } from '@/domain/backupFormat';
 import { copy } from '@/domain/copy';
-import { err } from '@/domain/types';
+import { err, ok } from '@/domain/types';
 import type { Result } from '@/domain/types';
 import { validateEnvelope } from '@/sharing/envelope';
 import type { Envelope } from '@/sharing/envelope';
@@ -87,10 +89,35 @@ export function decodeCode(code: string): Result<Envelope> {
   return text.length > MAX_DECOMPRESSED_LENGTH ? tooLarge() : validateJsonText(text);
 }
 
+/** What a JSON file chosen on the Import page holds: a share envelope or a backup (PLAN §9.3). */
+export type JsonFileContents =
+  { kind: 'envelope'; envelope: Envelope } | { kind: 'backup'; backup: Backup };
+
+const isTooLarge = (text: string): boolean =>
+  new TextEncoder().encode(text).length > MAX_JSON_FILE_BYTES;
+
 /** Parses the text of a share file (the uncompressed envelope JSON). Never throws. */
 export function parseEnvelopeJson(text: string): Result<Envelope> {
-  if (new TextEncoder().encode(text).length > MAX_JSON_FILE_BYTES) {
+  return isTooLarge(text) ? tooLarge() : validateJsonText(text);
+}
+
+/**
+ * Parses a chosen JSON file (PLAN §9.3): over 10 MB → `too_large`; an object with
+ * `app: 'listo'` and `kind: 'backup'` is validated as a backup, anything else as an envelope.
+ * Never throws.
+ */
+export function parseJsonFile(text: string): Result<JsonFileContents> {
+  if (isTooLarge(text)) {
     return tooLarge();
   }
-  return validateJsonText(text);
+  const parsed = parseJson(text);
+  if (!parsed.ok) {
+    return unreadable();
+  }
+  if (isBackupLike(parsed.json)) {
+    const backup = validateBackup(parsed.json);
+    return backup.ok ? ok({ kind: 'backup', backup: backup.value }) : backup;
+  }
+  const envelope = validateEnvelope(parsed.json);
+  return envelope.ok ? ok({ kind: 'envelope', envelope: envelope.value }) : envelope;
 }

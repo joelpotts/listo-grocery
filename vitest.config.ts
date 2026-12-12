@@ -1,5 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 
+import packageJson from './package.json' with { type: 'json' };
 import viteConfig from './vite.config.ts';
 
 const domTests = ['tests/unit/components/**/*.test.ts', 'tests/unit/views/**/*.test.ts'];
@@ -7,6 +8,7 @@ const domTests = ['tests/unit/components/**/*.test.ts', 'tests/unit/views/**/*.t
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
     test: {
       reporters: ['verbose'],
       projects: [
