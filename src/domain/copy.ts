@@ -98,6 +98,8 @@ export const copy = {
   },
 
   // --- Backup ---
+  backupSaved: 'Backup saved',
+  backupSaveFailed: "Couldn't save the backup. Try again.",
 
   // --- Settings ---
 };
