@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, useTemplateRef } from 'vue';
+import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
 
 import AppButton from '@/components/AppButton.vue';
 import AppIcon from '@/components/AppIcon.vue';
@@ -8,16 +8,22 @@ import { focusPageHeading } from '@/composables/focusPageHeading';
 import BackupPreviewPage from '@/components/import/BackupPreviewPage.vue';
 import ImportPreviewPage from '@/components/import/ImportPreviewPage.vue';
 import PasteCodeCard from '@/components/import/PasteCodeCard.vue';
+import QrScanCard from '@/components/import/QrScanCard.vue';
+import QrUploadCard from '@/components/import/QrUploadCard.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useImportFile } from '@/composables/useImportFile';
 import { copy } from '@/domain/copy';
-import { decodeCode, extractCode } from '@/sharing/decode';
+import { hasCamera, scanImage } from '@/import/qrScanner';
+import { MAX_CODE_LENGTH, decodeCode, extractCode } from '@/sharing/decode';
 import { toImportErrorKind, useImportSessionStore } from '@/stores/importSession';
 
 const session = useImportSessionStore();
 const { isWide } = useBreakpoints();
 const { importFile } = useImportFile();
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
+// Lasts until the page is left; the next visit tries the camera again.
+const isCameraUnavailable = ref(false);
+let isLeft = false;
 
 /** Decodes a code and shows its preview, or the error in `slot`. */
 function openCode(code: string, options: { fromLink: boolean; slot: 'paste' | 'alert' }): void {
@@ -26,6 +32,44 @@ function openCode(code: string, options: { fromLink: boolean; slot: 'paste' | 'a
     session.showPreview(decoded.value, code, { fromLink: options.fromLink });
   } else {
     session.showError(toImportErrorKind(decoded.error.code), options.slot);
+  }
+}
+
+/** Every text read from a QR code, by camera or picture, ends up here (PLAN §9.7). */
+function handleQrText(text: string): void {
+  if (text.length > MAX_CODE_LENGTH) {
+    session.showError('too_large', 'alert');
+    return;
+  }
+  const code = extractCode(text);
+  if (code === null) {
+    session.showError('notListoQr', 'alert');
+    return;
+  }
+  openCode(code, { fromLink: false, slot: 'alert' });
+}
+
+async function handleQrImage(file: File): Promise<void> {
+  let text: string;
+  try {
+    text = await scanImage(file);
+  } catch {
+    text = '';
+  }
+  // A picture read after the page was left must not leave a preview for the next visit.
+  if (isLeft) {
+    return;
+  }
+  if (text === '') {
+    session.showError('noQrFound', 'alert');
+    return;
+  }
+  handleQrText(text);
+}
+
+async function checkCamera(): Promise<void> {
+  if (!(await hasCamera()) && !isLeft) {
+    isCameraUnavailable.value = true;
   }
 }
 
@@ -73,8 +117,10 @@ function handleBack(): void {
 onMounted(() => {
   handleHash();
   window.addEventListener('hashchange', handleHash);
+  void checkCamera();
 });
 onUnmounted(() => {
+  isLeft = true;
   window.removeEventListener('hashchange', handleHash);
   session.reset();
 });
@@ -98,6 +144,13 @@ onUnmounted(() => {
     </PageHeader>
 
     <div class="import-view__cards">
+      <QrScanCard
+        :is-camera-unavailable="isCameraUnavailable"
+        @scan="session.clearError()"
+        @result="handleQrText"
+        @camera-error="isCameraUnavailable = true"
+      />
+      <QrUploadCard @choose="session.clearError()" @pick="handleQrImage" />
       <PasteCodeCard @submit="handleContinue" />
     </div>
     <AppButton v-if="!isWide" class="import-view__file" @click="handleChooseFileClick">
@@ -149,7 +202,7 @@ onUnmounted(() => {
   flex: none;
 }
 
-/* From 1024 px the ways in sit side by side; LST-27 adds the scanner and upload cards first. */
+/* From 1024 px the ways in sit side by side, scanner first. */
 @media (min-width: 64rem) {
   .import-view__cards {
     flex-direction: row;

@@ -8,10 +8,11 @@ import type { Backup } from '@/db/backup';
 import type { Envelope } from '@/sharing/envelope';
 
 /**
- * Every error the Import page can show. LST-27 widens it with its local kinds ('notListoQr',
- * 'noQrFound'); a new kind needs text in `copy.importErrors` or `typecheck` fails.
+ * Every error the Import page can show. 'notListoQr' and 'noQrFound' are local to the page (not
+ * `AppErrorCode`s); a new kind needs text in `copy.importErrors` or `typecheck` fails.
  */
-export type ImportErrorKind = Extract<AppErrorCode, 'unreadable' | 'newer_version' | 'too_large'>;
+export type ImportErrorKind =
+  Extract<AppErrorCode, 'unreadable' | 'newer_version' | 'too_large'> | 'notListoQr' | 'noQrFound';
 
 /** The Import page's error kind for a decoding error; anything unexpected reads as unreadable. */
 export function toImportErrorKind(code: AppErrorCode): ImportErrorKind {

@@ -4,6 +4,13 @@ import prettier from 'eslint-config-prettier';
 import pluginVue from 'eslint-plugin-vue';
 import globals from 'globals';
 
+// PLAN §18: one wrapper, so the scanning library can be replaced locally. A later
+// `no-restricted-imports` block replaces an earlier one, so every block lists this path too.
+const qrScannerPath = {
+  name: 'qr-scanner',
+  message: 'Import from "@/import/qrScanner"; it is the only file that uses qr-scanner.',
+};
+
 export default [
   { ignores: ['dist/**', 'dev-dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
   js.configs.recommended,
@@ -26,16 +33,24 @@ export default [
     },
   },
   {
+    files: ['**/*.{ts,vue}'],
+    ignores: ['src/import/qrScanner.ts'],
+    rules: { 'no-restricted-imports': ['error', { paths: [qrScannerPath] }] },
+  },
+  {
     files: ['src/components/**/*.{ts,vue}', 'src/views/**/*.{ts,vue}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: ['dexie', '@/db/schema'].map((name) => ({
-            name,
-            message:
-              'Components and views use repositories in src/db, never Dexie or the schema (PLAN §4.3).',
-          })),
+          paths: [
+            ...['dexie', '@/db/schema'].map((name) => ({
+              name,
+              message:
+                'Components and views use repositories in src/db, never Dexie or the schema (PLAN §4.3).',
+            })),
+            qrScannerPath,
+          ],
         },
       ],
     },
@@ -47,6 +62,7 @@ export default [
         'error',
         {
           paths: [
+            qrScannerPath,
             {
               name: '@playwright/test',
               importNames: ['test'],

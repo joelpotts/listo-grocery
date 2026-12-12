@@ -22,6 +22,11 @@ import { readDataTables, resetDb } from '../helpers/db';
 const exportBackup = vi.hoisted(() => vi.fn<() => Promise<ExportOutcome>>());
 vi.mock('@/composables/useBackupExport', () => ({ useBackupExport: () => ({ exportBackup }) }));
 vi.mock('@/pwa', () => ({ checkForUpdate: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/import/qrScanner', () => ({
+  hasCamera: vi.fn(() => Promise.resolve(true)),
+  scanImage: vi.fn(),
+  createScanner: vi.fn(),
+}));
 vi.mock('@/db/backup', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/db/backup')>();
   return {
