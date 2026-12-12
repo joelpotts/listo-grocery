@@ -23,8 +23,10 @@ Node 24
 | `test`      | `vitest run`                                     |
 | `test:e2e`  | `playwright test`                                |
 | `setup:e2e` | `playwright install --with-deps chromium webkit` |
+| `icons`     | `node scripts/generate-icons.mjs`                |
 
 ## Decisions
 
 - LST-01: Dependencies are pinned to exact versions (.npmrc save-exact).
 - LST-02: Icons are copied from Lucide 1.90.0 (ISC License, with parts derived from Feather under the MIT License) into src/components/icons.ts; licence in src/components/icons.LICENSE.txt.
+- LST-22: A new service worker never takes over open pages or reloads them (`registerType: 'prompt'`, no `skipWaiting`, no `clientsClaim`, no update UI); it activates once every Listo window is closed, so the next launch runs the new version. Updates are checked on start and when the page becomes visible, at most once an hour. The icons are generated with `npm run icons` from `scripts/icon-sources/` and committed.
