@@ -73,6 +73,7 @@ Layout (Section board "Dinner"):
 - On `duplicate` the text is kept and the error shows inline under the input with a red outline. It clears on the next edit.
   - Direct items: "Rice is already in this section."
   - In a subsection: "Parmesan is already in Risotto."
+- Item duplicate messages echo the name as typed (the repo's `duplicateItemInSection(name)`), so adding "rice" next to "Rice" shows "rice is already in this section.".
 - Duplicate matching uses `nameKey`: case-insensitive, **accent-sensitive** (D11). This overrules the design's "ignores case and accents" note (PLAN §8.7).
 - Enter on an empty or whitespace-only input does nothing (no error, no write).
 - The note is added later through the edit sheet.
@@ -96,12 +97,12 @@ interface Props { open: boolean; sectionId: ID; subsection?: Pick<Subsection, 'i
 - Same pattern as `SectionFormSheet` (LST-10). Title "New subsection" or "Edit subsection" (PLAN §13.4). Fields Name (`maxlength` 80) and Note (`maxlength` 200); counters are `TextField`/`TextArea` behaviour (shown while focused or near the limit, PLAN §8.6).
 - Save calls `createSubsection(sectionId, input)` (added at the end) or `updateSubsection(id, input)`.
 - Errors under the field named by `error.field`: `required` "Enter a name.", `duplicate` "There is already a subsection called Risotto here." (PLAN §5.3); focus to that field.
-- After **creating**, the view expands the new subsection and focuses its `AddItemInput`. `AppSheet` must not return focus to the opener in that case: open it with `AppSheet`'s `returnFocus` prop set to `false` for the create path (if LST-04's `AppSheet` has no such prop, add `returnFocus?: boolean` (default `true`) to it and note it in the report). After editing, focus returns to the opener as usual.
+- After **creating**, the view expands the new subsection and focuses its `AddItemInput`. `AppSheet` must not return focus to the opener in that case: `AppSheet` has no `returnFocus` prop and LST-11 doesn't change basics, so the view focuses the new subsection's add input after the sheet's own focus restore (in a later task). After editing, focus returns to the opener as usual.
 
 ### Item edit sheet (`library/ItemEditSheet.vue`)
 ```ts
-interface Props { open: boolean; item: LibraryItem; containers: { container: Container; label: string }[] }
-// emits: update:open, moved: [snapshot: Snapshot, target: Container, targetLabel: string], deleted: [snapshot: Snapshot]
+interface Props { open: boolean; item: LibraryItem; containers: { container: Container; label: string; name: string }[] } // name = subsection or section name, for the toast
+// emits: update:open, moved: [snapshot: Snapshot, target: Container, targetName: string, itemName: string], deleted: [snapshot: Snapshot] // itemName = the name as saved
 ```
 - `AppSheet` titled "Edit item". The view builds `containers` from `getLibraryTree()` and offers the toasts.
 - Fields:
@@ -178,7 +179,7 @@ Extend `tests/e2e/helpers/library.ts` (LST-10) with `addSubsection(page, section
 - [ ] An empty section shows "Add items here, or group them in subsections like a recipe." and a focused add input, with no headings — component test.
 - [ ] Before the first emission nothing renders; a missing section id (`null`) shows "This section no longer exists." and [Go to library] — component test.
 - [ ] Changing `sectionId` collapses all subsections; an empty section focuses its add input on arrival but not when it becomes empty while open — component test.
-- [ ] Fast entry: Enter adds "Rice", clears the input and keeps focus. Adding "rice" again in the same container keeps the text and shows "Rice is already in this section.". "Parmesan" in Risotto when Risotto has "Parmesan" shows "Parmesan is already in Risotto.". "Créme" next to "Creme" is accepted (accent-sensitive, D11). An empty Enter writes nothing — component test.
+- [ ] Fast entry: Enter adds "Rice", clears the input and keeps focus. Adding "rice" again in the same container keeps the text and shows "rice is already in this section." (the typed name is echoed). "Parmesan" in Risotto when Risotto has "Parmesan" shows "Parmesan is already in Risotto.". "Créme" next to "Creme" is accepted (accent-sensitive, D11). An empty Enter writes nothing — component test.
 - [ ] Names stop at 80 characters and notes at 200 in the sheets; the Name counter shows "8 / 80" while focused — component test.
 - [ ] Subsection sheet creates "Risotto" at the end, expanded with focus in "Add item to Risotto"; a second "risotto" shows "There is already a subsection called Risotto here." — component test.
 - [ ] Item edit sheet: Move to… lists "Dinner", "Dinner › Risotto", "Dinner › Pasta", "Breakfast" in library order with the current one selected. Moving Rice from Risotto to Pasta appends it at the end of Pasta and shows "Moved Rice to Pasta" with Undo. Undo puts it back at its old position. Moving into a container that has "Rice" shows the error and changes nothing. Renaming Rice to "Arborio rice" and moving it to Pasta in one Save gives "Moved Arborio rice to Pasta"; renaming to a name Pasta already has saves nothing (D14). Saving with nothing changed closes without a write — component test.

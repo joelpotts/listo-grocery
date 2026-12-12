@@ -79,8 +79,11 @@ test.describe('navigation', () => {
       'aria-current',
       'page',
     );
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(['Library']);
-    await expect(page.getByRole('heading', { level: 2, name: 'Section' })).toBeVisible();
+    // /library/x is no section: the detail column shows MissingState (LST-11).
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText([
+      'Library',
+      'This section no longer exists.',
+    ]);
   });
 
   test('nav: shopping mode has no app bar, menu or navbar', async ({ page }) => {
