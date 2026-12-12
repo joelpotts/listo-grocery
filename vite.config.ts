@@ -8,6 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 import packageJson from './package.json' with { type: 'json' };
 import { pwaOptions } from './pwa.config';
+import { thirdPartyLicensesPlugin } from './scripts/thirdPartyLicenses';
 import { headersFor } from './scripts/vercelHeaders';
 import type { VercelConfig } from './scripts/vercelHeaders';
 
@@ -42,8 +43,39 @@ const noEvalGlobalPlugin: Plugin = {
   },
 };
 
+const SERVICE_WORKER_NOTE =
+  'Bundled into the service worker (sw.js and workbox-*.js) by vite-plugin-pwa.';
+const HELPER_NOTE = 'Small runtime helpers that the build adds to the app bundle.';
+
+/** Ships every third-party licence with the app (dist/third-party-licenses.txt). */
+const licensesPlugin = thirdPartyLicensesPlugin(fileURLToPath(new URL('.', import.meta.url)), [
+  ...['workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies'].map(
+    (name) => ({ kind: 'package' as const, name, note: SERVICE_WORKER_NOTE }),
+  ),
+  { kind: 'package', name: 'vite', note: HELPER_NOTE, cutAt: '# Licenses of bundled dependencies' },
+  { kind: 'package', name: 'rolldown', note: HELPER_NOTE },
+  { kind: 'package', name: '@vitejs/plugin-vue', note: HELPER_NOTE },
+  { kind: 'package', name: 'vite-plugin-pwa', note: 'The service worker registration code.' },
+  {
+    kind: 'file',
+    name: 'jsQR',
+    version: '1.4.0',
+    license: 'Apache-2.0',
+    note: 'Vendored inside qr-scanner (its scanner worker is based on jsQR, a port of the ZXing library, Apache-2.0).',
+    files: ['scripts/licenses/jsqr.LICENSE.txt'],
+  },
+  {
+    kind: 'file',
+    name: 'Lucide icons',
+    version: '1.90.0',
+    license: 'ISC, and MIT for the icons derived from Feather',
+    note: 'Icon shapes copied into src/components/icons.ts.',
+    files: ['src/components/icons.LICENSE.txt'],
+  },
+]);
+
 export default defineConfig({
-  plugins: [vue(), VitePWA(pwaOptions), noEvalGlobalPlugin, vercelHeadersPlugin],
+  plugins: [vue(), VitePWA(pwaOptions), noEvalGlobalPlugin, vercelHeadersPlugin, licensesPlugin],
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
     __BUILD_DATE__: JSON.stringify(Date.now()),
