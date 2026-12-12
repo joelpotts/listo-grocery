@@ -272,3 +272,37 @@ describe('SettingsView', () => {
     });
   });
 });
+
+describe('Settings Import backup', () => {
+  it('lands on /import with the unreadable text in the alert slot for an unreadable file', async () => {
+    await mountSettings();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (input === null) {
+      throw new Error('No file input');
+    }
+    Object.defineProperty(input, 'files', {
+      value: [new File(['not json'], 'x.json', { type: 'application/json' })],
+      configurable: true,
+    });
+
+    input.dispatchEvent(new Event('change'));
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/import'));
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+        copy.importErrors.unreadable,
+      ),
+    );
+  });
+
+  it('opens the file picker from the Import backup button', async () => {
+    await mountSettings();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+
+    buttonNamed(copy.importBackup)?.click();
+
+    expect(click).toHaveBeenCalledOnce();
+    expect(input?.accept).toBe('.json,application/json');
+  });
+});

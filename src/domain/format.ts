@@ -45,3 +45,22 @@ export function sourcePath(source: ItemSource): string {
     ? source.sectionName
     : `${source.sectionName}${PATH_SEPARATOR}${source.subsectionName}`;
 }
+
+// --- Backup ---
+
+const pluralise = (count: number, singular: string): string =>
+  `${count} ${singular}${count === 1 ? '' : 's'}`;
+
+/** "Backup from 9 Dec 2026: 8 sections, 3 subsections, 112 items, 5 lists." (PLAN §10.3). */
+export function backupSummary(
+  exportedAt: number,
+  counts: { sections: number; subsections: number; items: number; lists: number },
+): string {
+  const parts = [
+    pluralise(counts.sections, 'section'),
+    pluralise(counts.subsections, 'subsection'),
+    pluralise(counts.items, 'item'),
+    pluralise(counts.lists, 'list'),
+  ];
+  return `Backup from ${formatDate(exportedAt)}: ${parts.join(LIST_SEPARATOR)}.`;
+}

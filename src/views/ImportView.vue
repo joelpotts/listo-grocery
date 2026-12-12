@@ -5,15 +5,18 @@ import AppButton from '@/components/AppButton.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { focusPageHeading } from '@/composables/focusPageHeading';
+import BackupPreviewPage from '@/components/import/BackupPreviewPage.vue';
 import ImportPreviewPage from '@/components/import/ImportPreviewPage.vue';
 import PasteCodeCard from '@/components/import/PasteCodeCard.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
+import { useImportFile } from '@/composables/useImportFile';
 import { copy } from '@/domain/copy';
-import { MAX_JSON_FILE_BYTES, decodeCode, extractCode, parseEnvelopeJson } from '@/sharing/decode';
+import { decodeCode, extractCode } from '@/sharing/decode';
 import { toImportErrorKind, useImportSessionStore } from '@/stores/importSession';
 
 const session = useImportSessionStore();
 const { isWide } = useBreakpoints();
+const { importFile } = useImportFile();
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
 
 /** Decodes a code and shows its preview, or the error in `slot`. */
@@ -35,27 +38,6 @@ function handleContinue(text: string): void {
   openCode(code, { fromLink: false, slot: 'paste' });
 }
 
-/** Reads a chosen share file (LST-28 moves this into `useImportFile`). */
-async function onFileChosen(file: File): Promise<void> {
-  if (file.size > MAX_JSON_FILE_BYTES) {
-    session.showError('too_large', 'alert');
-    return;
-  }
-  let text: string;
-  try {
-    text = await file.text();
-  } catch {
-    session.showError('unreadable', 'alert');
-    return;
-  }
-  const parsed = parseEnvelopeJson(text);
-  if (parsed.ok) {
-    session.showPreview(parsed.value, null, { fromLink: false });
-  } else {
-    session.showError(toImportErrorKind(parsed.error.code), 'alert');
-  }
-}
-
 function handleChooseFileClick(): void {
   session.clearError();
   fileInput.value?.click();
@@ -69,7 +51,7 @@ async function handleFileInputChange(): Promise<void> {
   }
   // Reset first, so choosing the same file again fires `change`.
   input.value = '';
-  await onFileChosen(file);
+  await importFile(file);
 }
 
 /** PLAN §9.7: a link carries its code in the hash; it is cleared at once, keeping Router's state. */
@@ -99,8 +81,9 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <BackupPreviewPage v-if="session.backup !== null" :backup="session.backup" @back="handleBack" />
   <ImportPreviewPage
-    v-if="session.envelope !== null"
+    v-else-if="session.envelope !== null"
     :key="session.code ?? session.envelope.d.n"
     :envelope="session.envelope"
     :code="session.code"

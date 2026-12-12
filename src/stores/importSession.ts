@@ -4,6 +4,7 @@ import { ref, shallowRef } from 'vue';
 import { copy } from '@/domain/copy';
 import type { AppErrorCode } from '@/domain/types';
 import { checkForUpdate } from '@/pwa';
+import type { Backup } from '@/db/backup';
 import type { Envelope } from '@/sharing/envelope';
 
 /**
@@ -33,6 +34,8 @@ export interface ImportError {
  */
 export const useImportSessionStore = defineStore('importSession', () => {
   const envelope = shallowRef<Envelope | null>(null);
+  /** A validated backup file waiting for Replace or Merge (LST-28); never set together with `envelope`. */
+  const backup = shallowRef<Backup | null>(null);
   /** The "1.<compressed>" code, kept for "Copy code for the installed app". */
   const code = ref<string | null>(null);
   /** Opened through `/import#1.…`. */
@@ -46,8 +49,18 @@ export const useImportSessionStore = defineStore('importSession', () => {
     options: { fromLink: boolean },
   ): void {
     envelope.value = nextEnvelope;
+    backup.value = null;
     code.value = nextCode;
     fromLink.value = options.fromLink;
+    error.value = null;
+  }
+
+  /** Shows the preview of a backup file and clears any error. */
+  function showBackup(nextBackup: Backup): void {
+    backup.value = nextBackup;
+    envelope.value = null;
+    code.value = null;
+    fromLink.value = false;
     error.value = null;
   }
 
@@ -66,10 +79,22 @@ export const useImportSessionStore = defineStore('importSession', () => {
   /** Back to the input page with nothing kept. */
   function reset(): void {
     envelope.value = null;
+    backup.value = null;
     code.value = null;
     fromLink.value = false;
     error.value = null;
   }
 
-  return { envelope, code, fromLink, error, showPreview, showError, clearError, reset };
+  return {
+    envelope,
+    backup,
+    code,
+    fromLink,
+    error,
+    showPreview,
+    showBackup,
+    showError,
+    clearError,
+    reset,
+  };
 });
