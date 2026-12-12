@@ -325,32 +325,34 @@ defineExpose({ openNewSubsectionSheet });
 
     <template v-if="tree.subsections.length > 0">
       <h2 class="section-content__heading">{{ copy.subsectionsHeading }}</h2>
-      <DragList
-        class="section-content__subsections"
-        :items="tree.subsections"
-        :label="copy.subsectionsHeading"
-        :item-name="(subsection: SubsectionNode) => subsection.name"
-        @reorder="handleSubsectionReorder"
-      >
-        <template #item="{ item, index, handle, moveUp, moveDown, isFirst, isLast }">
-          <SubsectionRow
-            :subsection="item"
-            :handle="handle"
-            :is-first="isFirst"
-            :is-last="isLast"
-            :tinted-id="tintedId"
-            :expanded="isExpanded(item.id)"
-            @update:expanded="setExpanded(item.id, $event)"
-            @edit="openEditSubsectionSheet(item)"
-            @sort="handleSortSubsection(item)"
-            @move-up="moveUp"
-            @move-down="moveDown"
-            @delete="handleDeleteSubsection(item, index)"
-            @edit-item="openItemSheet"
-            @added="handleAdded"
-          />
-        </template>
-      </DragList>
+      <div class="section-content__subsections">
+        <DragList
+          class="section-content__subsection-list"
+          :items="tree.subsections"
+          :label="copy.subsectionsHeading"
+          :item-name="(subsection: SubsectionNode) => subsection.name"
+          @reorder="handleSubsectionReorder"
+        >
+          <template #item="{ item, index, handle, moveUp, moveDown, isFirst, isLast }">
+            <SubsectionRow
+              :subsection="item"
+              :handle="handle"
+              :is-first="isFirst"
+              :is-last="isLast"
+              :tinted-id="tintedId"
+              :expanded="isExpanded(item.id)"
+              @update:expanded="setExpanded(item.id, $event)"
+              @edit="openEditSubsectionSheet(item)"
+              @sort="handleSortSubsection(item)"
+              @move-up="moveUp"
+              @move-down="moveDown"
+              @delete="handleDeleteSubsection(item, index)"
+              @edit-item="openItemSheet"
+              @added="handleAdded"
+            />
+          </template>
+        </DragList>
+      </div>
     </template>
 
     <SubsectionFormSheet
@@ -394,14 +396,14 @@ defineExpose({ openNewSubsectionSheet });
 }
 
 .section-content__card,
-.section-content__subsections :deep(.drag-list__item) {
+.section-content__subsections > :deep(.drag-list > .drag-list__item) {
   overflow: hidden;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-card);
 }
 
-.section-content__subsections {
+.section-content__subsections > :deep(.drag-list) {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);

@@ -17,3 +17,32 @@ export async function createSection(page: Page, name: string): Promise<void> {
   await expect(sectionLinks(page).filter({ hasText: name })).toHaveCount(1);
   await expect(page).toHaveURL(/\/library$/);
 }
+
+/**
+ * From any page: opens the section from the Library, adds a subsection through the sheet and types
+ * each item into its "Add item to <subsection>" input with Enter. Ends on `/library/:sectionId`
+ * with the subsection expanded.
+ */
+export async function addSubsection(
+  page: Page,
+  sectionName: string,
+  subsectionName: string,
+  itemNames: string[],
+): Promise<void> {
+  await page.goto('/library');
+  await sectionLinks(page).filter({ hasText: sectionName }).click();
+  await page.getByRole('button', { name: 'Add subsection' }).click();
+  const sheet = page.getByRole('dialog', { name: 'New subsection' });
+  await sheet.getByRole('textbox', { name: 'Name' }).fill(subsectionName);
+  await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(sheet).toBeHidden();
+
+  const input = page.getByRole('textbox', { name: `Add item to ${subsectionName}` });
+  await expect(input).toBeFocused();
+  for (const name of itemNames) {
+    await input.fill(name);
+    await input.press('Enter');
+    await expect(input).toHaveValue('');
+  }
+  await expect(page).toHaveURL(/\/library\/[^/]+$/);
+}

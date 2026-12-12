@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 
-import { createSection, sectionLinks } from './helpers/library';
+import { addSubsection, createSection, sectionLinks } from './helpers/library';
 import { seedDatabase } from './helpers/seed';
 
 const TIME = 1_765_450_800_000;
@@ -164,5 +164,70 @@ test.describe('library', () => {
     await expectOrder(page, ['Dinner', 'Breakfast', 'Cleaning']);
     await page.reload();
     await expectOrder(page, ['Dinner', 'Breakfast', 'Cleaning']);
+  });
+
+  test('J1: build Dinner with Risotto and Pasta', async ({ page }) => {
+    await createSection(page, 'Dinner');
+    await addSubsection(page, 'Dinner', 'Risotto', ['Rice', 'Chicken stock', 'Parmesan']);
+    await addSubsection(page, 'Dinner', 'Pasta', ['Spaghetti', 'Parmesan']);
+
+    await page.goto('/library');
+    await expect(sectionLinks(page)).toHaveText([/^Dinner\s*5 items$/]);
+    await sectionLinks(page).first().click();
+    await expect(page.getByRole('button', { name: /^Risotto · 3 items/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Pasta · 2 items/ })).toBeVisible();
+  });
+
+  test('moves an item with Move to… and Undo puts it back', async ({ page }) => {
+    await seedDinner(page);
+    await page.goto('/library/sec-dinner');
+    await page.getByRole('button', { name: /^Risotto · 3 items/ }).click();
+
+    await page.getByRole('button', { name: 'Rice', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: 'Edit item' });
+    await sheet.getByLabel('Move to…').selectOption({ label: 'Dinner › Pasta' });
+    await sheet.getByRole('button', { name: 'Save' }).click();
+
+    const toast = page.getByRole('status');
+    await expect(toast).toContainText('Moved Rice to Pasta');
+    await expect(page.getByRole('button', { name: /^Risotto · 2 items/ })).toBeVisible();
+    await toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('button', { name: /^Risotto · 3 items/ })).toBeVisible();
+  });
+
+  test('the keyboard moves a subsection and an item: Space, arrow, Space', async ({ page }) => {
+    await seedDinner(page);
+    await page.goto('/library/sec-dinner');
+    await page.getByRole('button', { name: /^Risotto · 3 items/ }).click();
+    const order = page.getByRole('list', { name: 'Subsections' }).locator(':scope > li');
+
+    await page.getByRole('button', { name: 'Reorder Risotto' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+
+    await expect(order.first()).toContainText('Pasta');
+    await page.reload();
+    await expect(order.first()).toContainText('Pasta');
+  });
+
+  test('dragging an item within a subsection saves the order', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'Desktop Chrome', 'Mouse drag, Chromium desktop only');
+    await seedDinner(page);
+    await page.goto('/library/sec-dinner');
+    await page.getByRole('button', { name: /^Pasta · 2 items/ }).click();
+
+    // Pasta has two items, so the drop can't overshoot into a third row.
+    await mouseDrag(
+      page,
+      page.getByRole('button', { name: 'Reorder Spaghetti' }),
+      page.getByRole('button', { name: 'Reorder Parmesan' }),
+    );
+
+    const names = page.getByRole('list', { name: 'Pasta' }).locator('.library-item-row__name');
+    await expect(names).toHaveText(['Parmesan', 'Spaghetti']);
+    await page.reload();
+    await page.getByRole('button', { name: /^Pasta · 2 items/ }).click();
+    await expect(names).toHaveText(['Parmesan', 'Spaghetti']);
   });
 });
