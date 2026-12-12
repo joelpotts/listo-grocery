@@ -91,6 +91,10 @@ Wording (`copy.ts`, Import group, PLAN §9.7): "Scan with camera", "Upload a QR 
 - The scanner and image-upload cards go in the empty area before `PasteCodeCard` inside `.import-view__cards` in `src/views/ImportView.vue`. A recognised code calls the same path as Continue (the session's `showPreview`).
 - Page heading focus uses `src/composables/focusPageHeading.ts`.
 
+### As built in LST-28 (read before starting)
+
+- `src/views/ImportView.vue` reads files through `useImportFile().importFile(file)` (src/composables/useImportFile.ts) and shows `BackupPreviewPage` when `session.backup` is set, above the `ImportPreviewPage` branch. The scanner and image-upload cards still go before `PasteCodeCard` in `.import-view__cards`. QR images are uploaded through their own input, not the "Choose a file" one.
+
 ## Acceptance criteria
 - [ ] J11: a PNG generated in the test with `qrcode` (`toBuffer`) from a share link built from `tests/fixtures/share-codes.ts` is uploaded with `setInputFiles`; the preview shows the right type, name and counts — E2E appended to `tests/e2e/sharing.spec.ts`, all three projects (WebKit uses the worker path)
 - [ ] Uploading a PNG of a QR with the text "hello" shows "This QR code isn't a Listo code."; a PNG with no QR and a file of random bytes named `x.png` both show "No QR code found in this picture." — E2E (same spec)
