@@ -67,6 +67,11 @@ Fill the archived branch LST-13 left in `src/views/ListBuildView.vue`, as `src/c
 - Shopping mode (`src/views/ListShopView.vue`) redirects an archived list from `/lists/:id/shop` to `/lists/:id`, so the read-only view only has to exist at that path.
 - `ListBuildView.vue` now wraps the active list in `.list-build__list` (it carries `data-toast-anchor`) with `LibraryPicker` beside it. The picker is mounted only for active lists. The archived branch is unchanged.
 
+### As built in LST-18 (read before starting)
+
+- Active lists have Share in `LIST_BUILD_MENU_ITEMS` (`src/components/lists/listBuildMenu.ts`) and a header Share button from 1024 px in `ListBuildView.vue`. Archived lists get no Share (PLAN §9.4 / story out of scope): the read-only view uses its own menu (Duplicate as new list, Restore, Delete), not the active list's.
+- The Lists screen's row menu (`listMenu.ts`) gained Share too. The Archive screen's rows need their own menu items.
+
 ## Acceptance criteria
 - [ ] Archive lists archived lists newest `archivedAt` first with "Archived 9 Dec 2026 · 12 items" (also "1 item", "No items") — component test `tests/unit/views/ArchiveView.test.ts`
 - [ ] Empty archive shows "Lists you finish shopping end up here." with no button; loading shows neither rows nor the empty state — component test

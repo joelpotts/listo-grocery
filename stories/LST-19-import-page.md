@@ -153,6 +153,13 @@ Everything quoted above, plus labels "Import", "Paste code", "Paste", "Continue"
 - The preview server sends the `vercel.json` headers, including the CSP (`style-src 'self'`, no `'unsafe-eval'`): no `style="…"` attributes in templates, no injected `<style>`; Vue `:style` bindings are fine (CSSOM).
 - J7 opens the link in a fresh browser context: the guard only watches the test's own `context`. Open the fresh page with `browser.newContext()` **and** attach the guard to it, or create it from a fixture-provided context, so the import page is checked too; say which in the report.
 
+### As built in LST-18 (read before starting)
+
+- `src/composables/useClipboard.ts`: `useClipboard()` returns `{ canRead, write(text): Promise<boolean>, read(): Promise<string | null> }`. Call `read` only from a user gesture.
+- `tests/e2e/helpers/share.ts`: `captureCopiedText(page)` (call it before the first `page.goto`; the copied text lands on `window.__copiedText`) and `copyShareLink(page, menuButtonName)`, which opens that ⋮ menu (for example "More actions for Dinner"), chooses Share, presses Copy link, waits for "Link copied" and returns the link. It leaves the share sheet open. From 1024 px the Library has two "More actions for Dinner" buttons; the helper takes the first.
+- `src/sharing/encode.ts` now also has `shareMode`, `QR_MAX_LINK_LENGTH` (1,800), `LINK_MAX_LENGTH` (30,000) and `shareFileName(name)`. A file saved by the share sheet is the pretty-printed envelope JSON, which `parseEnvelopeJson` reads.
+- `src/components/sharing/ShareSheet.vue` and `src/composables/useShareSheet.ts` are mounted by each menu owner. The import page doesn't need them.
+
 ## Acceptance criteria
 - [ ] J7: share "Dinner" (Risotto + Pasta) with `copyShareLink`, open the link in a fresh browser context: the preview shows "Section", "Dinner", "2 subsections · 5 items" and the iOS caveat (Playwright is never standalone); the test clicks **Import here**, then **Add to library** creates it and shows "Added Dinner to the library"; opening the link again (and clicking **Import here**) shows "You already have a section called Dinner." with Merge / Replace / Keep both — E2E `tests/e2e/sharing.spec.ts`, all three projects
 - [ ] Opening `/import#1.<code>` clears the hash (`location.hash === ''`) and the browser Back button still works; setting a second code's hash while on `/import` replaces the preview with the new one — E2E
