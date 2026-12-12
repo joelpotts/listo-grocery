@@ -1012,7 +1012,7 @@ Radio group System / Light / Dark. Saving writes `meta.theme` and `localStorage[
 ## 13. Copy and formats
 
 ### 13.1 Rules
-Plain, short English. Sentence case. No exclamation marks. Names inside messages are shown as typed. Plurals: "1 item", "2 items"; "1 subsection", "2 subsections".
+Plain, short English. Sentence case. No exclamation marks. Names inside messages are shown as typed, except that a duplicate-name message names the record already stored ("dinner" next to "Dinner" says "…called Dinner."; user decision after LST-10 and LST-13). Plurals: "1 item", "2 items"; "1 subsection", "2 subsections".
 
 ### 13.2 Formats
 - Dates in the UI: `9 Dec 2026` (day, short month from the fixed array, year). Default list name: `Shopping 9 Dec` (no year).

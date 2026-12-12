@@ -212,8 +212,9 @@ describe('uniqueness', () => {
       { name: 'RICE' },
     );
 
-    expect(errorOf(direct).message).toBe('rice is already in this section.');
-    expect(errorOf(nested).message).toBe('RICE is already in Risotto.');
+    // The message names the stored item, not the typed name.
+    expect(errorOf(direct).message).toBe('Rice is already in this section.');
+    expect(errorOf(nested).message).toBe('Rice is already in Risotto.');
   });
 
   it('allows the same item name in two subsections', async () => {
@@ -253,7 +254,7 @@ describe('uniqueness', () => {
     const item = errorOf(await updateItem(items[0]!.id, { name: 'parmesan' }));
 
     expect(subsection.message).toBe('There is already a subsection called Risotto here.');
-    expect(item.message).toBe('parmesan is already in Risotto.');
+    expect(item.message).toBe('Parmesan is already in Risotto.');
     expect(risotto.name).toBe('Risotto');
   });
 });
@@ -742,7 +743,7 @@ describe('seedLibrary', () => {
 
   it('throws on a duplicate name', async () => {
     await expect(seedLibrary({ Dinner: ['Rice', 'rice'] })).rejects.toThrow(
-      'seedLibrary: rice is already in this section.',
+      'seedLibrary: Rice is already in this section.',
     );
   });
 });

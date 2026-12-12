@@ -502,8 +502,9 @@ export async function updateListItem(
     }
     const { name, note, quantity } = valid.value;
     const siblings = await itemsOf(stored.listId);
-    if (siblings.some((item) => item.id !== id && item.nameKey === nameKey(name))) {
-      return err('duplicate', copy.duplicateListItem(name), 'name');
+    const owner = siblings.find((item) => item.id !== id && item.nameKey === nameKey(name));
+    if (owner !== undefined) {
+      return err('duplicate', copy.duplicateListItem(owner.name), 'name');
     }
     if (stored.name === name && stored.note === note && stored.quantity === quantity) {
       return ok(stored);

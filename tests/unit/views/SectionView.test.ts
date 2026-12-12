@@ -249,7 +249,7 @@ describe('SectionView: fast entry', () => {
     await typeAndEnter(input, 'rice');
 
     expect(input.value).toBe('rice');
-    expect(document.body.textContent).toContain(copy.duplicateItemInSection('rice'));
+    expect(document.body.textContent).toContain(copy.duplicateItemInSection('Rice'));
     input.value = 'ric';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     await flushPromises();

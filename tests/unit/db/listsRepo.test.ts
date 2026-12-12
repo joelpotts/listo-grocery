@@ -844,12 +844,12 @@ describe('updateListItem', () => {
     expect(await db.listItems.get(rice.id)).not.toHaveProperty('note');
   });
 
-  it('rejects a name another line has with duplicate and the typed name', async () => {
+  it('rejects a name another line has with duplicate and the stored name', async () => {
     const rice = await seedRice();
 
     expect(errorOf(await updateListItem(rice.id, { name: ' parmesan ', quantity: 2 }))).toEqual({
       code: 'duplicate',
-      message: 'parmesan is already on this list.',
+      message: 'Parmesan is already on this list.',
       field: 'name',
     });
   });

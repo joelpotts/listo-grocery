@@ -221,7 +221,7 @@ describe('ListItemEditSheet', () => {
     await press(copy.save);
 
     await vi.waitFor(() =>
-      expect(document.body.textContent).toContain(copy.duplicateListItem('rice')),
+      expect(document.body.textContent).toContain(copy.duplicateListItem('Rice')),
     );
     expect(rice?.name).toBe('Rice');
     expect(harness.open.value).toBe(true);

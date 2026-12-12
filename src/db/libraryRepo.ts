@@ -62,9 +62,6 @@ const notFound = (): Result<never> => err('not_found', '');
 const nextOrder = (siblings: readonly { order: number }[]): number =>
   siblings.reduce((max, sibling) => Math.max(max, sibling.order), -1) + 1;
 
-const hasName = (siblings: readonly { name: string }[], name: string): boolean =>
-  siblings.some((sibling) => nameKey(sibling.name) === nameKey(name));
-
 /** The sibling whose name has the same `nameKey`, if any: duplicate messages name it as stored. */
 const nameOwner = <T extends { name: string }>(
   siblings: readonly T[],
@@ -182,6 +179,7 @@ const containerOf = (item: LibraryItem): Container => ({
 const isSameContainer = (a: Container, b: Container): boolean =>
   a.sectionId === b.sectionId && a.subsectionId === b.subsectionId;
 
+/** `name` is the stored item's name, as PLAN §13 messages name it. */
 function duplicateItemError(name: string, target: ResolvedContainer): Result<never> {
   const message =
     target.subsection === null
@@ -384,8 +382,9 @@ export async function createItem(
         return valid;
       }
       const siblings = await itemsIn(container);
-      if (hasName(siblings, valid.value.name)) {
-        return duplicateItemError(valid.value.name, target);
+      const owner = nameOwner(siblings, valid.value.name);
+      if (owner !== undefined) {
+        return duplicateItemError(owner.name, target);
       }
       const item: LibraryItem = { ...newFields(valid.value, siblings), ...container };
       await db.items.add(item);
@@ -420,8 +419,9 @@ async function saveInPlace(stored: LibraryItem, input: NameInput): Promise<Resul
     return valid;
   }
   const siblings = (await itemsIn(containerOf(stored))).filter((item) => item.id !== stored.id);
-  if (hasName(siblings, valid.value.name)) {
-    return duplicateItemError(valid.value.name, target);
+  const owner = nameOwner(siblings, valid.value.name);
+  if (owner !== undefined) {
+    return duplicateItemError(owner.name, target);
   }
   const item = edited(stored, valid.value);
   if (item === null) {
@@ -455,9 +455,10 @@ export async function moveItem(
       return valid;
     }
     const siblings = await itemsIn(target);
-    if (hasName(siblings, valid.value.name)) {
+    const owner = nameOwner(siblings, valid.value.name);
+    if (owner !== undefined) {
       const containerName = resolved.subsection?.name ?? resolved.section.name;
-      return err('duplicate', copy.duplicateItemIn(valid.value.name, containerName), 'name');
+      return err('duplicate', copy.duplicateItemIn(owner.name, containerName), 'name');
     }
     const item: LibraryItem = {
       ...(edited(stored, valid.value) ?? stored),

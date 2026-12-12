@@ -70,7 +70,7 @@ findSubsectionByName(sectionId: ID, name: string): Promise<Subsection | null>; /
   | `moveItem` to a subsection that has the name | `Rice is already in Pasta.` (the target subsection's name) |
   | `moveItem` to a section's direct items that have the name | `Rice is already in Breakfast.` (the target section's name) |
 
-  The name in the message is the **typed** name (trimmed); the container name is the stored name. Updating a record to its own name (or a case change of it) is not a duplicate.
+  The name in the message is the **stored** name of the record that clashes (user decisions after LST-10 and LST-13); the container name is the stored name too. Updating a record to its own name (or a case change of it) is not a duplicate.
 - **Missing records:** create/update/move on an id or container that doesn't exist return `{ ok: false, error: { code: 'not_found', message: '' } }`. A container whose `subsectionId` belongs to a different section than its `sectionId` counts as missing. `delete*` on a missing id return the empty snapshot `{ label: '', put: {} }` and change nothing. `countSectionContents` on a missing id returns `{ subsections: 0, items: 0 }`.
 - **Order** (PLAN §5.3): new records get `order = max(order of siblings) + 1`, `0` when there are none. Siblings: sections; subsections of one section; items of one container.
 - **Timestamps:** `createdAt = updatedAt = now()` on create; `updatedAt = now()` on update and move. `now()` comes from `src/db/clock.ts` (LST-07). IDs: `crypto.randomUUID()`.
