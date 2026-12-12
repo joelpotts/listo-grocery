@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import AppButton from '@/components/AppButton.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { focusPageTitle } from '@/components/import/focusPageTitle';
+import { focusPageHeading } from '@/composables/focusPageHeading';
 import ImportChoices from '@/components/import/ImportChoices.vue';
 import ImportContents from '@/components/import/ImportContents.vue';
 import SubsectionTarget from '@/components/import/SubsectionTarget.vue';
@@ -124,7 +124,7 @@ async function handleCopyCode(): Promise<void> {
 }
 
 onMounted(() => {
-  void focusPageTitle();
+  void focusPageHeading();
 });
 </script>
 

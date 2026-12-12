@@ -4,7 +4,7 @@ import { onMounted, onUnmounted, useTemplateRef } from 'vue';
 import AppButton from '@/components/AppButton.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { focusPageTitle } from '@/components/import/focusPageTitle';
+import { focusPageHeading } from '@/composables/focusPageHeading';
 import ImportPreviewPage from '@/components/import/ImportPreviewPage.vue';
 import PasteCodeCard from '@/components/import/PasteCodeCard.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
@@ -85,7 +85,7 @@ function handleHash(): void {
 
 function handleBack(): void {
   session.reset();
-  void focusPageTitle();
+  void focusPageHeading();
 }
 
 onMounted(() => {
