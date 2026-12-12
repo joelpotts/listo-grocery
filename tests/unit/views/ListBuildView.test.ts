@@ -174,7 +174,7 @@ describe('ListBuildView states', () => {
     expect(link?.getAttribute('href')).toBe('/');
   });
 
-  it('shows only the header, with Back to /archive, for an archived list', async () => {
+  it('shows the read-only list, with Back to /archive, for an archived list', async () => {
     const { list } = await seedList('Old trip', [{ name: 'Maps' }], { status: 'archived' });
 
     await mountBuild(list.id, WIDE_WIDTH_PX);
@@ -183,7 +183,7 @@ describe('ListBuildView states', () => {
     expect(document.querySelector('.page-header__back')?.getAttribute('href')).toBe('/archive');
     expect(document.querySelector('.page-header__back')?.textContent.trim()).toBe('Archive');
     expect(document.querySelector('input')).toBeNull();
-    expect(document.querySelector('.list-item-row')).toBeNull();
+    expect(document.querySelector('.list-item-row button')).toBeNull();
     expect(buttonNamed(copy.editItem)).toBeUndefined();
     expect(document.querySelector('.page-header__title-text--editable')).toBeNull();
   });
