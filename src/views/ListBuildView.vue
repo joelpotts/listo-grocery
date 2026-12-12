@@ -17,12 +17,14 @@ import MissingState from '@/components/MissingState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import RowMenu from '@/components/RowMenu.vue';
 import SegmentedControl from '@/components/SegmentedControl.vue';
+import ShareSheet from '@/components/sharing/ShareSheet.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useListBuildActions } from '@/composables/useListBuildActions';
 import { useListData } from '@/composables/useListData';
 import { useListView } from '@/composables/useListView';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useMergeToast } from '@/composables/useMergeToast';
+import { useShareSheet } from '@/composables/useShareSheet';
 import { useUndo } from '@/composables/useUndo';
 import { addAdHocItem, changeQuantity, renameList, reorderListItems } from '@/db/listsRepo';
 import type { Snapshot } from '@/db/snapshots';
@@ -43,6 +45,7 @@ const actions = useListBuildActions();
 const { showMergeToast } = useMergeToast();
 const undo = useUndo();
 const picker = usePickerStore();
+const shareSheet = useShareSheet();
 const showsButtonIcon = useMediaQuery(`(min-width: ${LABEL_ONLY_BELOW_PX}px)`);
 
 const isEditingName = ref(false);
@@ -210,6 +213,12 @@ function handleDeleteMenu(): void {
   afterMenuCloses(() => (isDeleteOpen.value = true));
 }
 
+function handleShareButton(): void {
+  if (activeList.value !== null) {
+    void shareSheet.openFor({ kind: 'list', id: activeList.value.id });
+  }
+}
+
 function handleMenu(id: string): void {
   const current = activeList.value;
   if (current === null || !isListBuildMenuAction(id)) {
@@ -218,6 +227,7 @@ function handleMenu(id: string): void {
   const handlers: Record<ListBuildMenuAction, () => void> = {
     rename: () => afterMenuCloses(() => (isEditingName.value = true)),
     duplicate: () => void actions.duplicate(current),
+    share: () => void shareSheet.openFor({ kind: 'list', id: current.id }),
     archive: () => void actions.archive(current),
     delete: handleDeleteMenu,
   };
@@ -290,6 +300,10 @@ async function handleReorder(orderedIds: string[]): Promise<void> {
               <template #icon><AppIcon name="start-shopping" /></template>
               {{ copy.startShopping }}
             </AppButton>
+            <AppButton v-if="isWide" @click="handleShareButton">
+              <template #icon><AppIcon name="share" /></template>
+              {{ copy.menuShare }}
+            </AppButton>
             <RowMenu
               :label="copy.moreActionsFor(activeList.name)"
               :items="[...LIST_BUILD_MENU_ITEMS]"
@@ -354,6 +368,7 @@ async function handleReorder(orderedIds: string[]): Promise<void> {
           </AppButton>
         </BottomBar>
 
+        <ShareSheet v-model:open="shareSheet.isOpen.value" :target="shareSheet.target.value" />
         <ListItemEditSheet
           v-model:open="isSheetOpen"
           :item="sheetItem"

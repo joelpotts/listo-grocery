@@ -9,6 +9,8 @@ import ItemEditSheet from '@/components/library/ItemEditSheet.vue';
 import type { ContainerOption } from '@/components/library/ItemEditSheet.vue';
 import SubsectionFormSheet from '@/components/library/SubsectionFormSheet.vue';
 import SubsectionRow from '@/components/library/SubsectionRow.vue';
+import ShareSheet from '@/components/sharing/ShareSheet.vue';
+import { useShareSheet } from '@/composables/useShareSheet';
 import { useUndo } from '@/composables/useUndo';
 import { deleteSubsection, reorderSubsections, sortItemsAZ } from '@/db/libraryRepo';
 import type { Snapshot } from '@/db/snapshots';
@@ -40,6 +42,7 @@ const HIGHLIGHT_MS = 1000;
 const { tree, libraryTree } = defineProps<Props>();
 
 const undo = useUndo();
+const shareSheet = useShareSheet();
 
 const expandedIds = ref<ReadonlySet<ID>>(new Set());
 const tintedId = ref<ID | undefined>(undefined);
@@ -343,6 +346,7 @@ defineExpose({ openNewSubsectionSheet });
               :expanded="isExpanded(item.id)"
               @update:expanded="setExpanded(item.id, $event)"
               @edit="openEditSubsectionSheet(item)"
+              @share="shareSheet.openFor({ kind: 'subsection', id: item.id })"
               @sort="handleSortSubsection(item)"
               @move-up="moveUp"
               @move-down="moveDown"
@@ -355,6 +359,7 @@ defineExpose({ openNewSubsectionSheet });
       </div>
     </template>
 
+    <ShareSheet v-model:open="shareSheet.isOpen.value" :target="shareSheet.target.value" />
     <SubsectionFormSheet
       v-model:open="isSubsectionSheetOpen"
       :section-id="tree.id"

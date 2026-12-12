@@ -17,12 +17,13 @@ interface Props {
   isLast: boolean;
 }
 
-type MenuAction = 'edit' | 'sort' | 'moveUp' | 'moveDown' | 'delete';
+type MenuAction = 'edit' | 'share' | 'sort' | 'moveUp' | 'moveDown' | 'delete';
 
 const { section, handle, isFirst, isLast } = defineProps<Props>();
 
 const emit = defineEmits<{
   edit: [];
+  share: [];
   sortItems: [];
   moveUp: [];
   moveDown: [];
@@ -34,6 +35,7 @@ const route = useRoute();
 const isCurrent = computed(() => route.params.sectionId === section.id);
 const menuItems = computed(() => [
   { id: 'edit', label: copy.edit, icon: 'edit' as const },
+  { id: 'share', label: copy.menuShare, icon: 'share' as const },
   { id: 'sort', label: copy.sortItemsAZ, icon: 'sort' as const },
   { id: 'moveUp', label: copy.moveUp, icon: 'move-up' as const, disabled: isFirst },
   { id: 'moveDown', label: copy.moveDown, icon: 'move-down' as const, disabled: isLast },
@@ -42,6 +44,7 @@ const menuItems = computed(() => [
 
 const actions: Record<MenuAction, () => void> = {
   edit: () => emit('edit'),
+  share: () => emit('share'),
   sort: () => emit('sortItems'),
   moveUp: () => emit('moveUp'),
   moveDown: () => emit('moveDown'),

@@ -11,8 +11,10 @@ import EmptyState from '@/components/EmptyState.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SectionFormSheet from '@/components/library/SectionFormSheet.vue';
 import SectionRow from '@/components/library/SectionRow.vue';
+import ShareSheet from '@/components/sharing/ShareSheet.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useDeleteSection } from '@/composables/useDeleteSection';
+import { useShareSheet } from '@/composables/useShareSheet';
 import { reorderSections, sortSectionItemsAZ, sortSectionsAZ } from '@/db/libraryRepo';
 import { copy } from '@/domain/copy';
 import type { ID, Section, SectionSummary } from '@/domain/types';
@@ -33,6 +35,7 @@ const { sections } = defineProps<Props>();
 const route = useRoute();
 const { isWide } = useBreakpoints();
 const { deleteSection, confirm } = useDeleteSection();
+const shareSheet = useShareSheet();
 
 const isFormOpen = ref(false);
 const editedSection = ref<Pick<Section, 'id' | 'name' | 'note'> | undefined>(undefined);
@@ -147,6 +150,7 @@ watch(
               :is-first="isFirst"
               :is-last="isLast"
               @edit="openEditForm(item)"
+              @share="shareSheet.openFor({ kind: 'section', id: item.id })"
               @sort-items="sortSectionItemsAZ(item.id)"
               @move-up="moveUp"
               @move-down="moveDown"
@@ -178,6 +182,7 @@ watch(
     </EmptyState>
 
     <SectionFormSheet v-model:open="isFormOpen" :section="editedSection" />
+    <ShareSheet v-model:open="shareSheet.isOpen.value" :target="shareSheet.target.value" />
     <ConfirmDialog v-bind="confirm.props" v-on="confirm.handlers" />
   </div>
 </template>

@@ -11,15 +11,18 @@ import ListRow from '@/components/lists/ListRow.vue';
 import type { ListMenuAction } from '@/components/lists/listMenu';
 import PageHeader from '@/components/PageHeader.vue';
 import ListsBanner from '@/components/settings/ListsBanner.vue';
+import ShareSheet from '@/components/sharing/ShareSheet.vue';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useListActions } from '@/composables/useListActions';
 import { useLiveQuery } from '@/composables/useLiveQuery';
+import { useShareSheet } from '@/composables/useShareSheet';
 import { getActiveLists, getArchivedLists } from '@/db/listsRepo';
 import { copy } from '@/domain/copy';
 import type { ListSummary } from '@/domain/types';
 
 const { isWide } = useBreakpoints();
 const actions = useListActions();
+const shareSheet = useShareSheet();
 const lists = useLiveQuery(getActiveLists);
 const archivedLists = useLiveQuery(getArchivedLists);
 
@@ -94,6 +97,7 @@ function handleConfirmDelete(): void {
 
 function handleAction(list: ListSummary, action: ListMenuAction): void {
   const handlers: Record<ListMenuAction, () => void> = {
+    share: () => void shareSheet.openFor({ kind: 'list', id: list.id }),
     duplicate: () => void actions.duplicate(list),
     archive: () => void removeFromScreen(list, () => actions.archive(list)),
     moveUp: () => void actions.move(lists.value ?? [], list.id, -1),
@@ -194,6 +198,7 @@ function handleNewList(): void {
     </template>
   </div>
 
+  <ShareSheet v-model:open="shareSheet.isOpen.value" :target="shareSheet.target.value" />
   <ConfirmDialog
     v-model:open="isDeleteOpen"
     :title="copy.deleteListTitle"

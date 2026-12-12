@@ -345,7 +345,7 @@ describe('ListBuildView arriving with editName', () => {
 });
 
 describe('ListBuildView menu', () => {
-  it('lists Rename, Duplicate, Archive, Delete in that order, Delete as danger', async () => {
+  it('lists Rename, Duplicate, Share, Archive, Delete in that order', async () => {
     const { list } = await seedList('Weekly', []);
     await mountBuild(list.id);
 
@@ -356,6 +356,7 @@ describe('ListBuildView menu', () => {
     expect(items.map((item) => item.textContent.trim())).toEqual([
       'Rename',
       'Duplicate',
+      'Share',
       'Archive',
       'Delete',
     ]);
