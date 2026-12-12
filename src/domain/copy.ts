@@ -44,6 +44,9 @@ export const copy = {
   navLibrary: 'Library',
   navImport: 'Import',
   navSettings: 'Settings',
+  undo: 'Undo',
+  restored: 'Restored',
+  undoFailed: "Couldn't undo that.",
 
   // --- Library ---
   sectionMissing: 'This section no longer exists.',
