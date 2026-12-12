@@ -1,7 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 // Only theme-init.js runs: the app bundle is blocked.
+// The aborted requests log console errors on purpose; CSP and other-origin checks stay on.
 test.describe('theme-init.js', () => {
+  test.use({ allowConsoleErrors: true });
+
   test.beforeEach(async ({ page }) => {
     await page.route('**/assets/*.js', (route) => route.abort());
   });

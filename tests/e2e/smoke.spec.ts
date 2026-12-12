@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('shows the Lists heading and the Listo title without console errors', async ({ page }) => {
   const consoleErrors: string[] = [];
