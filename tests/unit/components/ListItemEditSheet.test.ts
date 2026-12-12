@@ -107,7 +107,7 @@ describe('ListItemEditSheet', () => {
     harness = mountSheet(rice);
     await flushPromises();
 
-    expect(document.body.querySelector('[role="dialog"] h2')?.textContent).toBe(copy.editItemTitle);
+    expect(document.body.querySelector('[role="dialog"] h2')?.textContent).toBe(copy.editItem);
     expect(field('Name').value).toBe('Rice');
     expect(field('Note').value).toBe('Arborio');
     expect(document.body.querySelector('.quantity-stepper__value')?.textContent).toBe('2');

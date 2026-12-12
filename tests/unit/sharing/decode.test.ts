@@ -95,17 +95,22 @@ describe('decodeCode', () => {
     }
   });
 
+  // Compressing 2,000,000 characters is slow when the whole suite runs in parallel: 30 s timeout.
   it.each([
     [MAX_DECOMPRESSED_LENGTH, 'unreadable'],
     [MAX_DECOMPRESSED_LENGTH + 1, 'too_large'],
-  ])('decompressed text of %i characters gives %s', (length, errorCode) => {
-    const code = `1.${compressToEncodedURIComponent('a'.repeat(length))}`;
+  ])(
+    'decompressed text of %i characters gives %s',
+    (length, errorCode) => {
+      const code = `1.${compressToEncodedURIComponent('a'.repeat(length))}`;
 
-    const result = decodeCode(code);
+      const result = decodeCode(code);
 
-    expect(result.ok).toBe(false);
-    expect(!result.ok && result.error.code).toBe(errorCode);
-  });
+      expect(result.ok).toBe(false);
+      expect(!result.ok && result.error.code).toBe(errorCode);
+    },
+    30_000,
+  );
 });
 
 describe('parseEnvelopeJson', () => {

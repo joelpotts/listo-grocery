@@ -184,7 +184,7 @@ describe('ListBuildView states', () => {
     expect(document.querySelector('.page-header__back')?.textContent.trim()).toBe('Archive');
     expect(document.querySelector('input')).toBeNull();
     expect(document.querySelector('.list-item-row')).toBeNull();
-    expect(buttonNamed(copy.editItemTitle)).toBeUndefined();
+    expect(buttonNamed(copy.editItem)).toBeUndefined();
     expect(document.querySelector('.page-header__title-text--editable')).toBeNull();
   });
 

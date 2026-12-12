@@ -96,17 +96,17 @@ async function handleDelete(): Promise<void> {
 </script>
 
 <template>
-  <AppSheet :open="open" :title="copy.editItemTitle" @update:open="emit('update:open', $event)">
+  <AppSheet :open="open" :title="copy.editItem" @update:open="emit('update:open', $event)">
     <TextField
       ref="nameField"
       v-model="name"
-      :label="copy.fieldName"
+      :label="copy.nameLabel"
       :maxlength="MAX_NAME_LENGTH"
       :error="nameError"
       autofocus
       @enter="handleSave"
     />
-    <TextArea v-model="note" :label="copy.fieldNote" :maxlength="MAX_NOTE_LENGTH" />
+    <TextArea v-model="note" :label="copy.noteLabel" :maxlength="MAX_NOTE_LENGTH" />
     <div
       class="item-edit-sheet__group item-edit-sheet__group--row"
       role="group"
