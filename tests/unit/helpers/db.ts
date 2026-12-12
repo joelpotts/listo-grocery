@@ -19,3 +19,14 @@ export function fixedClock(startMs: number): { now: () => number; advance: (ms: 
     },
   };
 }
+
+/** Every record of the five data tables (by id), for deep-equal checks before and after a write. */
+export async function readDataTables(): Promise<Record<string, unknown[]>> {
+  return {
+    sections: await db.sections.toArray(),
+    subsections: await db.subsections.toArray(),
+    items: await db.items.toArray(),
+    lists: await db.lists.toArray(),
+    listItems: await db.listItems.toArray(),
+  };
+}
