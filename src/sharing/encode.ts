@@ -99,3 +99,32 @@ export function encodeEnvelope(envelope: Envelope): string {
 export function buildShareLink(code: string, origin: string = window.location.origin): string {
   return `${origin}/import#${code}`;
 }
+
+/** Longest share link that still gets a QR code (PLAN §9.4). */
+export const QR_MAX_LINK_LENGTH = 1800;
+
+/** Longest share link that is offered at all; longer ones are file only (PLAN §9.4). */
+export const LINK_MAX_LENGTH = 30000;
+
+/** What the share sheet offers for a link: everything, no QR code, or only a file (PLAN §9.4). */
+export type ShareMode = 'all' | 'noQr' | 'fileOnly';
+
+/** Picks the share mode from the length of the whole link. */
+export function shareMode(linkLength: number): ShareMode {
+  if (linkLength > LINK_MAX_LENGTH) {
+    return 'fileOnly';
+  }
+  return linkLength > QR_MAX_LINK_LENGTH ? 'noQr' : 'all';
+}
+
+/**
+ * The file name for a saved share: `listo-<slug>.json`, or `listo.json` when the name has no
+ * letters or digits (PLAN §9.4).
+ */
+export function shareFileName(name: string): string {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug === '' ? 'listo.json' : `listo-${slug}.json`;
+}

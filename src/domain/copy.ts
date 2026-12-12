@@ -183,6 +183,20 @@ export const copy = {
   // --- Archive ---
 
   // --- Sharing ---
+  menuShare: 'Share',
+  shareTitle: (name: string): string => `Share ${name}`,
+  shareOnlyUnticked: 'Only unticked items',
+  shareButton: 'Share…',
+  shareCopyLink: 'Copy link',
+  shareSaveFile: 'Save as file',
+  shareLinkCopied: 'Link copied',
+  shareTooLargeForQr: 'Too large for a QR code, share the link or file instead.',
+  shareTooLargeForLink: 'Too large to share as a link, save it as a file instead.',
+  shareNothing: 'There is nothing to share.',
+  shareQrFullScreen: 'Show QR code full screen',
+  shareQrDialog: 'QR code',
+  shareSystemTitle: (name: string): string => `Listo: ${name}`,
+  shareSystemText: (name: string): string => `${name}, shared from Listo`,
 
   // --- Import ---
   importUnreadable: "This code couldn't be read. Ask for a new one.",
