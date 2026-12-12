@@ -329,3 +329,56 @@ test.describe('library picker', () => {
     expect(Math.abs(toastCentre - ((listBox?.x ?? 0) + (listBox?.width ?? 0) / 2))).toBeLessThan(2);
   });
 });
+
+test.describe('archive', () => {
+  test('J6: Duplicate as new list from the Archive opens a copy with the same items', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(FIXED_NOON);
+    const name = await createList(page);
+    for (const item of ['Batteries', 'Tape']) {
+      await page.getByRole('textbox', { name: 'Add an item' }).fill(item);
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: item, exact: true })).toBeVisible();
+    }
+
+    await page.getByRole('button', { name: `More actions for ${name}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Archive' }).click();
+    await expect(page.getByRole('status')).toContainText('List archived');
+
+    await page.goto('/archive');
+    await expect(
+      page.getByRole('link', { name: `${name} Archived 9 Dec 2026 · 2 items` }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: `More actions for ${name}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Duplicate as new list' }).click();
+
+    await expect(page.getByRole('status')).toHaveText(`Made a new list from ${name}`);
+    await expect(page.getByRole('button', { name: 'Batteries', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tape', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Add an item' })).toBeVisible();
+  });
+
+  test('J6: an archived list opens read-only and Restore makes it active', async ({ page }) => {
+    await page.clock.setFixedTime(FIXED_NOON);
+    const name = await createList(page);
+    await page.getByRole('textbox', { name: 'Add an item' }).fill('Batteries');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: `More actions for ${name}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Archive' }).click();
+    await expect(page.getByRole('status')).toContainText('List archived');
+
+    await page.goto('/archive');
+    await page.getByRole('link', { name: new RegExp(`^${name}`) }).click();
+
+    await expect(page.getByText('Archived 9 Dec 2026', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Batteries' })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'Add an item' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Start shopping' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: `More actions for ${name}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Restore' }).click();
+    await expect(page.getByRole('status')).toHaveText(`Restored ${name}`);
+    await expect(page.getByRole('textbox', { name: 'Add an item' })).toBeVisible();
+  });
+});

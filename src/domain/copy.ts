@@ -181,6 +181,15 @@ export const copy = {
     `${count === 1 ? '1 item' : `${count} items`} not ticked. Archive anyway?`,
 
   // --- Archive ---
+  archiveTitle: 'Archive',
+  archivedMeta: (date: string, itemCount: number): string =>
+    `Archived ${date} · ${copy.itemCount(itemCount)}`,
+  archiveEmpty: 'Lists you finish shopping end up here.',
+  duplicateAsNew: 'Duplicate as new list',
+  restore: 'Restore',
+  restoredListToast: (name: string): string => `Restored ${name}`,
+  archivedBanner: (date: string): string => `Archived ${date}`,
+  tickedSuffix: ' ticked',
 
   // --- Sharing ---
   menuShare: 'Share',

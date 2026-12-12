@@ -5,6 +5,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import DragHandle from '@/components/DragHandle.vue';
 import type { HandleBindings } from '@/components/dragTypes';
 import QuantityStepper from '@/components/QuantityStepper.vue';
+import { copy } from '@/domain/copy';
 import { sourceLine } from '@/domain/format';
 import type { ListItem } from '@/domain/types';
 
@@ -12,9 +13,11 @@ interface Props {
   item: ListItem;
   /** Drag handle bindings from `DragList`; set in Flat view only. */
   handle?: HandleBindings;
+  /** Archived list: plain text with the stored tick, no button, stepper or handle (PLAN §7.8). */
+  readonly?: boolean;
 }
 
-const { item, handle = undefined } = defineProps<Props>();
+const { item, handle = undefined, readonly = false } = defineProps<Props>();
 
 const emit = defineEmits<{
   edit: [];
@@ -34,7 +37,26 @@ function handleQuantity(quantity: number): void {
 </script>
 
 <template>
-  <div class="list-item-row">
+  <div v-if="readonly" class="list-item-row list-item-row--readonly">
+    <span class="list-item-row__tick" aria-hidden="true">
+      <AppIcon v-if="item.checked" name="check" :size="16" />
+    </span>
+    <div class="list-item-row__main">
+      <span class="list-item-row__line">
+        <span class="list-item-row__text" :class="{ 'list-item-row__text--ticked': item.checked }">
+          {{ item.name }}
+        </span>
+        <span v-if="item.checked" class="visually-hidden">{{ copy.tickedSuffix }}</span>
+        <span v-if="item.quantity > 1" class="list-item-row__quantity">×{{ item.quantity }}</span>
+      </span>
+      <span v-if="item.note" class="list-item-row__detail">{{ item.note }}</span>
+      <span v-if="source" class="list-item-row__detail list-item-row__source">
+        <AppIcon name="source" :size="14" />
+        <span class="list-item-row__detail-text">{{ source }}</span>
+      </span>
+    </div>
+  </div>
+  <div v-else class="list-item-row">
     <div v-if="handle" class="list-item-row__handle">
       <DragHandle v-bind="handle" />
     </div>
@@ -71,6 +93,50 @@ function handleQuantity(quantity: number): void {
   min-height: var(--row-min);
   /* The stepper's circles sit 6 px inside their 44 px targets, so it needs little padding on the right. */
   padding: 0 var(--space-4) 0 var(--space-16);
+}
+
+/* PLAN §7.8: a filled check for a tick kept from shopping; no tap target. */
+.list-item-row--readonly {
+  gap: var(--space-12);
+  padding-right: var(--space-16);
+}
+
+.list-item-row__tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-card);
+}
+
+.list-item-row__tick:has(svg) {
+  background: var(--color-control);
+}
+
+.list-item-row__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.list-item-row__text {
+  font: var(--type-body);
+  overflow-wrap: anywhere;
+}
+
+.list-item-row__text--ticked {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.list-item-row__quantity {
+  flex: none;
+  color: var(--color-text-muted);
+  font: var(--type-secondary);
 }
 
 /* PLAN §8.6 #2: a 40 px handle column that starts 4 px from the card edge, over the row padding. */

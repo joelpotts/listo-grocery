@@ -13,6 +13,8 @@ interface Props {
   items: readonly ListItem[];
   /** `groupListItems` result: one card per group in Grouped view. */
   groups: readonly ItemGroup[];
+  /** Archived list: rows are plain text and Flat view has no drag handles (PLAN §7.8). */
+  readonly?: boolean;
 }
 
 defineProps<Props>();
@@ -34,6 +36,7 @@ const idPrefix = useId();
         <li v-for="item in group.items" :key="item.id" class="list-items__item">
           <ListItemRow
             :item="item"
+            :readonly="readonly"
             @edit="emit('edit', item)"
             @change-quantity="emit('changeQuantity', item, $event)"
           />
@@ -41,6 +44,11 @@ const idPrefix = useId();
       </ul>
     </section>
   </div>
+  <ul v-else-if="readonly" class="list-items__card">
+    <li v-for="item in items" :key="item.id" class="list-items__item">
+      <ListItemRow :item="item" readonly />
+    </li>
+  </ul>
   <div v-else class="list-items list-items__card">
     <DragList
       :items="items"

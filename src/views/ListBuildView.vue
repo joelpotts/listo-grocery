@@ -8,6 +8,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import BottomBar from '@/components/BottomBar.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import ArchivedList from '@/components/lists/ArchivedList.vue';
 import LibraryPicker from '@/components/lists/LibraryPicker.vue';
 import ListItemEditSheet from '@/components/lists/ListItemEditSheet.vue';
 import ListItems from '@/components/lists/ListItems.vue';
@@ -18,6 +19,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import RowMenu from '@/components/RowMenu.vue';
 import SegmentedControl from '@/components/SegmentedControl.vue';
 import ShareSheet from '@/components/sharing/ShareSheet.vue';
+import { focusPageHeading } from '@/composables/focusPageHeading';
 import { useBreakpoints } from '@/composables/useBreakpoints';
 import { useListBuildActions } from '@/composables/useListBuildActions';
 import { useListData } from '@/composables/useListData';
@@ -99,6 +101,16 @@ watch(
     }
   },
   { immediate: true },
+);
+
+// Restoring an archived list turns this page into build mode; focus follows to the new heading.
+watch(
+  () => list.value?.status,
+  (status, previous) => {
+    if (previous === 'archived' && status === 'active') {
+      void focusPageHeading();
+    }
+  },
 );
 
 watch(isEditingName, (isEditing) => {
@@ -271,13 +283,20 @@ async function handleReorder(orderedIds: string[]): Promise<void> {
         :action-label="copy.goToLists"
         to="/"
       />
-      <!-- Archived branch: LST-26 replaces this header with the read-only list. -->
-      <PageHeader
-        v-else-if="list !== undefined && list.status === 'archived'"
-        :title="list.name"
-        back-to="/archive"
-        :back-label="copy.archiveBackLabel"
-      />
+      <template v-else-if="list !== undefined && list.status === 'archived'">
+        <ArchivedList
+          v-if="items !== undefined && sections !== undefined"
+          :list="list"
+          :items="items"
+          :sections="sections"
+        />
+        <PageHeader
+          v-else
+          :title="list.name"
+          back-to="/archive"
+          :back-label="copy.archiveBackLabel"
+        />
+      </template>
       <template v-else-if="activeList !== null && items !== undefined && sections !== undefined">
         <PageHeader
           v-model:editing="isEditingName"
