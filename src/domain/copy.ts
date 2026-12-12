@@ -223,6 +223,49 @@ export const copy = {
       ? `Added ${name} to the library`
       : `Added ${name} to ${sectionName ?? ''}`;
   },
+  importTitle: 'Import',
+  importPasteLabel: 'Paste code',
+  importPaste: 'Paste',
+  importContinue: 'Continue',
+  importChooseFile: 'Choose a file',
+  importErrors: {
+    unreadable: "This code couldn't be read. Ask for a new one.",
+    newer_version: 'This was shared from a newer version of Listo. Update the app and try again.',
+    too_large: 'This code is too large to import.',
+  },
+  importTypeLabel: {
+    list: 'List',
+    section: 'Section',
+    subsection: 'Subsection',
+  },
+  importSaveAsNewList: 'Save as new list',
+  importAddToLibrary: 'Add to library',
+  importAddToSection: 'Add to section',
+  importAdd: 'Add',
+  importNewSection: 'New section\u2026',
+  importMerge: 'Merge',
+  importReplace: 'Replace',
+  importKeepBoth: 'Keep both',
+  importHereHint:
+    'Using Listo from your home screen? Copy the code, open Listo and paste it on the Import page.',
+  importHere: 'Import here',
+  importCopyCode: 'Copy code for the installed app',
+  importCodeCopied: 'Code copied',
+  importFailed: 'Nothing was imported. Try again.',
+  importClashLine: (
+    kind: 'list' | 'section' | 'subsection',
+    name: string,
+    sectionName?: string,
+  ): string =>
+    kind === 'subsection'
+      ? `You already have a subsection called ${name} in ${sectionName ?? ''}.`
+      : `You already have a ${kind} called ${name}.`,
+  importMergeText: (name: string): string =>
+    `Add the new items to your ${name} and keep everything already there.`,
+  importReplaceText: (name: string): string => `Swap your ${name} for this one.`,
+  importKeepBothText: (kind: 'list' | 'section' | 'subsection', name: string): string =>
+    `Add this one as a new ${kind}, "${name}".`,
+  importItemQuantity: (quantity: number): string => `\u00d7${quantity}`,
 
   // --- Backup ---
   backupSaved: 'Backup saved',
