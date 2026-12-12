@@ -8,7 +8,10 @@ const domTests = ['tests/unit/components/**/*.test.ts', 'tests/unit/views/**/*.t
 export default mergeConfig(
   viteConfig,
   defineConfig({
-    define: { __APP_VERSION__: JSON.stringify(packageJson.version) },
+    define: {
+      __APP_VERSION__: JSON.stringify(packageJson.version),
+      __BUILD_DATE__: JSON.stringify(Date.now()),
+    },
     test: {
       reporters: ['verbose'],
       projects: [
