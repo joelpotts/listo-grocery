@@ -111,6 +111,11 @@ The backup reminder counts from `meta.firstDataAt`. LST-08 sets it on the first 
 ### Out of scope
 - Import backup button, backup preview, Replace and Merge UI (LST-28). The backup file format and export mechanics (LST-20). The manifest and service worker (LST-22).
 
+### As built in LST-12 and LST-20 (read before starting)
+- Banners on Lists go above the first card inside `.lists-view` in `src/views/ListsView.vue` (no placeholder markup exists).
+- `__APP_VERSION__` (global `string`, declared in `src/env.d.ts`) is defined in `vite.config.ts` **and** `vitest.config.ts` from `package.json`. Add `__BUILD_DATE__` next to it in both `define` objects.
+- Export backup: `useBackupExport().exportBackup({ silent? })` (`src/composables/useBackupExport.ts`) returns `Promise<'saved' | 'cancelled' | 'failed'>`, records `lastBackupAt` and shows its own toasts ("Backup saved" / "Couldn't save the backup. Try again."). A failed `lastBackupAt` write still returns `'saved'`.
+
 ## Acceptance criteria
 - [ ] Settings shows the five cards in order Backup, Appearance, Install, Data, About; from 1024 px in two columns (Backup, Appearance, Install left; Data, About right) with DOM order unchanged — component test plus `run-app` at 1280x820
 - [ ] "Last backup: never" with no `lastBackupAt`; "Last backup: 9 Dec 2026" after it is set to 9 Dec 2026 — component test

@@ -164,6 +164,15 @@ Extend `tests/e2e/helpers/library.ts` (LST-10) with `addSubsection(page, section
 - Dragging items between containers.
 - Undo for Sort (D13).
 
+### As built in LST-10 (read before starting)
+- `src/components/library/LibraryLayout.vue` (props `isEmpty`; slots `master` and default) is rendered by `LibraryView`; the child `<RouterView>` (this story's `SectionView`) goes in its default slot. Below 1024 px only the child route renders; from 1024 px it is the detail column. Use `PageHeader` `level` 2 when `useBreakpoints().isWide`. On `/library/:sectionId` with no sections, the detail column stays so `MissingState` can show.
+- `library/SectionFormSheet.vue`: props `section?: Pick<Section, 'id' | 'name' | 'note'>`, `v-model:open` (required), emits `saved(section)`. Use it for the section header's Edit.
+- `useDeleteSection()` (`src/composables/useDeleteSection.ts`) returns `{ deleteSection(section, { navigateTo? }): Promise<'deleted' | 'cancelled'>, confirm }`; render one `<ConfirmDialog v-bind="confirm.props" v-on="confirm.handlers" />` in the view. Deleting the section shown in the detail column needs `navigateTo` (it replaces the route before the delete).
+- Duplicate-name errors name the **stored** record: typing "risotto" when "Risotto" exists shows "There is already a subsection called Risotto here." (user decision after LST-10). Item messages still echo the typed name.
+- `copy.moveUp` / `copy.moveDown` ("Move up" / "Move down") are in the Common group; reuse them for subsection and item menus. `copy.edit`, `copy.sortItemsAZ`, `copy.nameLabel`, `copy.noteLabel` exist (Library group).
+- E2E: `tests/e2e/helpers/library.ts` has `createSection(page, name)` and `sectionLinks(page)`; add `addSubsection` there. `tests/e2e/helpers/seed.ts` has `seedDatabase(page, data: SeedData)` (waits for the app to create the `listo` database, `put`s records in one IDB transaction, reloads).
+- Pointer drag e2e: Playwright's `dragTo` doesn't trigger SortableJS; `tests/e2e/library.spec.ts` uses stepwise `page.mouse` moves (Desktop Chrome) and CDP touch (Pixel 7), skipped on iPhone 14.
+
 ## Acceptance criteria
 - [ ] Direct items render first under "Items", then subsections under "Subsections", collapsed, reading "Risotto · 3 items" — component test `tests/unit/views/SectionView.test.ts`.
 - [ ] An empty section shows "Add items here, or group them in subsections like a recipe." and a focused add input, with no headings — component test.

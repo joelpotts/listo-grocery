@@ -54,6 +54,9 @@ Fill the archived branch LST-13 left in `src/views/ListBuildView.vue`, as `src/c
 - Archiving itself (LST-13 menu, LST-15 Finish & archive) and the Archive link on Lists (LST-12).
 - Ticking items before archiving in journey 6: LST-24 adds `J6: a duplicate of a ticked archived list is unticked` to LST-15's `tests/e2e/shopping.spec.ts`, because it needs shopping mode; until then "all items unticked after duplicate" is proven by LST-09's unit tests (P12).
 
+### As built in LST-12 (read before starting)
+- The Lists screen links to `/archive` with "Archive (n)". Reuse `copy.listMeta`, `copy.deleteListConfirm`, `copy.deleteListTitle`, `copy.duplicatedToast`, `copy.deletedToast` and `useListActions()` (`src/composables/useListActions.ts`) where they fit.
+
 ## Acceptance criteria
 - [ ] Archive lists archived lists newest `archivedAt` first with "Archived 9 Dec 2026 · 12 items" (also "1 item", "No items") — component test `tests/unit/views/ArchiveView.test.ts`
 - [ ] Empty archive shows "Lists you finish shopping end up here." with no button; loading shows neither rows nor the empty state — component test

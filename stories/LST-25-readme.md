@@ -41,6 +41,12 @@ Replace the README stub from LST-01, **keeping** every `- LST-NN: …` line alre
 - Changing code, config or PLAN.md.
 - Running the manual checks (the owner does).
 
+### As built in LST-20 and LST-22 (read before starting)
+Manual checks to add to the README checklist:
+- Chrome DevTools → Application → Manifest shows no installability errors (LST-22, not yet run by a person).
+- "No reload on update" (LST-22 story, Manual checks).
+- iPhone (real device): Settings → Export backup opens the share sheet. The share call happens after IndexedDB reads, so Safari may refuse it as no longer user-activated and fall back to a download (LST-20 code review). Also check a desktop Safari download saves the full file.
+
 ## Acceptance criteria
 - [ ] The README has the 12 sections in the order above — manual check against this story
 - [ ] Every `- LST-NN:` line that was in the stub's Decisions section is still there, unchanged — `git diff` shows only additions around them

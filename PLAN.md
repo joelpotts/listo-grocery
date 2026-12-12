@@ -902,7 +902,7 @@ All imported data is untrusted. Render it as text only (no `v-html`); never exec
 
 ## 10. Backup
 
-### 10.1 File format (`src/db/backup.ts`)
+### 10.1 File format (`src/domain/backupFormat.ts`, re-exported by `src/db/backup.ts`)
 
 ```ts
 interface Backup {

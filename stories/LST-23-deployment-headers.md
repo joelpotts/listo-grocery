@@ -59,6 +59,10 @@ The axe part of journey 12 belongs to LST-24.
 - Connecting the repository to Vercel or deploying (the owner does it, PLAN §14.2).
 - The axe scans and the full journey list (LST-24).
 
+### As built in LST-10, LST-12 and LST-20 (read before starting)
+- Specs on `main` to switch to the fixture: `smoke`, `nav`, `theme`, `pwa`, `offline`, `library`, `lists` (`tests/e2e/*.spec.ts`). Helpers in `tests/e2e/helpers/` (`library.ts`, `lists.ts`, `seed.ts`) import `Page`/`Locator` types only; they don't need the fixture.
+- `vite.config.ts` now also has `define: { __APP_VERSION__ }` (LST-20) and `VitePWA(pwaOptions)` (LST-22); add the preview-headers plugin next to them.
+
 ## Acceptance criteria
 - [ ] `vercel.json` matches PLAN §14.3 exactly (rewrite, cache rules, four security headers) — `tests/unit/deploy/vercelJson.test.ts` compares it with the expected object
 - [ ] `headersFor('/assets/index-abc.js', config)` returns the immutable cache header plus the four security headers; `headersFor('/workbox-1a2b.js', config)` and `headersFor('/sw.js', config)` return `no-cache`; `headersFor('/library', config)` returns only the security headers — `tests/unit/deploy/vercelHeaders.test.ts`

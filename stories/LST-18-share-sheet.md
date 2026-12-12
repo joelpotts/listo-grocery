@@ -119,6 +119,10 @@ Built on `AppSheet` (bottom sheet < 1024 px, centred 480 px dialog ≥ 1024 px; 
 - Fixtures: `tests/fixtures/share-codes.ts` holds known envelopes and their codes.
 - Not built yet, add them here as the Spec says: `QR_MAX_LINK_LENGTH`, `LINK_MAX_LENGTH` and `shareMode(linkLength)` in `encode.ts`.
 
+### As built in LST-10 and LST-12 (read before starting)
+- Lists screen menu: add Share to `listMenuItems()` in `src/components/lists/listMenu.ts` and extend `ListMenuAction`; `ListsView.vue` handles the action.
+- Library section menu: add Share to the `menuItems` array in `src/components/library/SectionRow.vue`, with an emitted event that `SectionsScreen.vue` handles.
+
 ## Acceptance criteria
 - [ ] Share appears in the six places above, in the listed order, and opens the sheet for that list, section or subsection — component tests per menu owner + E2E below
 - [ ] `shareMode` returns `all` at 1,800, `noQr` at 1,801 and 30,000, `fileOnly` at 30,001 — unit test `tests/unit/sharing/encode.test.ts`

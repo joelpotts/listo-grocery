@@ -137,6 +137,11 @@ Reuse, don't redefine: `listMeta`, `duplicatedToast`, `deleteListConfirm`, `list
 - **Handle column:** `DragHandle` is 44 px wide, but PLAN §8.6 #2 gives flat-view items a 40 px handle column. Lay the column out at 40 px in `ListItemRow` with a scoped style (the handle keeps its 44 px hit target and overlaps the row padding by 4 px); do not change `DragHandle`.
 - The inline list name uses `PageHeader` with `editable`, `editLabel` "List name", `editError` and `v-model:editing`; it emits `rename(name)`, and the field has `maxlength` 80 and no counter.
 
+### As built in LST-12 (read before starting)
+- New list and Duplicate on the Lists screen navigate with `router.push({ path: '/lists/' + id, state: { editName: true } })`; read `history.state.editName` on arrival and open the name field.
+- `tests/e2e/helpers/lists.ts` `createList(page)` currently ends on the Lists screen and reads the name from the new list's link (build mode had no heading yet). Once this story's heading exists, simplify it as the original LST-12 spec describes (Escape, read the heading).
+- `copy.moveUp` / `copy.moveDown` are in the Common group.
+
 ## Acceptance criteria
 - [ ] States: with `list` `undefined` nothing renders inside `<main>` (no header, no empty state); `null` shows "This list no longer exists." with [Go to lists] → `/`; an archived list shows only the header with Back → `/archive`; an empty active list shows the sentence and no button — component tests `tests/unit/views/ListBuildView.test.ts` with mocked repos
 - [ ] Meta reads "6 items · 1 in cart" with 6 items and 1 ticked, and "No items" for an empty list (from `copy.listMeta`) — component test

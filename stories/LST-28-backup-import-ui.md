@@ -75,6 +75,12 @@ Extend `src/stores/importSession.ts` with `backup: Backup | null` (starts `null`
 - The backup format, validation, export, Replace and Merge logic (LST-20).
 - The backup reminder banner (LST-21).
 
+### As built in LST-20 (read before starting)
+- `parseJsonFile(text)` (`@/sharing/decode`) returns `Result<{ kind: 'envelope'; envelope } | { kind: 'backup'; backup: Backup }>`.
+- From `@/db/backup`: `countBackup(b)` → `{ sections, subsections, items, lists }` (lists counts active and archived); `hasAnyData(): Promise<boolean>`; `replaceAllData(b, () => exportBackup({ silent: true })): Promise<'replaced' | 'backupFailed'>` (rejects when the write fails; tables unchanged); `mergeBackup(b): Promise<void>` (rejects when the write fails; tables unchanged). `validateBackup` and the `Backup` type are re-exported there (they live in `src/domain/backupFormat.ts`).
+- `exportBackup({ silent: true })` returns `'saved'` even if `lastBackupAt` couldn't be recorded, so Replace all goes ahead then.
+- The `unreadable` text is LST-16's "This code couldn't be read. Ask for a new one.", which reads oddly for a file; decide in this story whether a file-specific text is needed (PLAN §13 first).
+
 ## Acceptance criteria
 - [ ] Backup journey (unnumbered, `tests/e2e/backup.spec.ts`, all three projects). Setup: `page.clock.setFixedTime(new Date('2026-12-09T12:00:00'))`; `page.addInitScript` deletes `navigator.share` and `navigator.canShare` so every export downloads; `seedDatabase(page, backupV1.data)` with `tests/fixtures/backup-v1.json`. Each download is caught with `page.waitForEvent('download')` and saved with `download.saveAs(testInfo.outputPath('<name>.json'))`. Steps:
   1. Settings → Export backup → `first.json`, named `listo-backup-2026-12-09.json`.
