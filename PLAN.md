@@ -62,6 +62,7 @@ These decisions fill gaps in the specification. They are binding and are repeate
 | D13 | Settled while writing the stories | **Sort A–Z shows no toast** (sections, a section's items, a subsection's items). Subsection import with "New section…" creates the section **only when the import is confirmed** (PLAN contract, not the design's sheet). New wording for import toasts, delete toasts, missing-page buttons, keyboard-drag announcements and the picker's on-list label (§13.4). The backlog is 28 stories (§17.2). | §7.2, §7.3, §9.6, §13.4, §17 |
 | D14 | Settled while reviewing the stories | Editing a library item with a new name **and** a new Move to… target saves both in one transaction or nothing (`moveItem(id, target, input?)`, §6.2). Backup Merge keeps the ticked state of active lists it adds (§10.5). Further derived wording in §13.4. | §6.2, §10.5, §13.4 |
 | D15 | Undo conflicts (2026-12-11, LST-09 review) | Undo never creates a second record with a name that is now taken: if a restored section, subsection, library item or list item has the `nameKey` of another record in the same scope (all sections; the subsections of its section; the items of its container; the items of its list), the restore is refused, nothing changes and the toast says "Couldn't undo that.". Records the snapshot itself removes don't count. A restored record may share an `order` value with one created meanwhile; every read sorts by `order`, then `createdAt`, so the restored record comes back at its old place. | §6.5 |
+| D16 | One column below 1024 px, in the shell (2026-12-12, after LST-21) | Below 1024 px `AppShell` caps every page's content at 720 px (`--content-max`), centred, so views don't each set it. The bottom bar's content lines up with that column (720 px, centred); its card background still spans the screen. The navbar keeps its full width. From 1024 px the page is up to 1200 px and views lay out their own columns, as before. Decided by the agent; the user delegated the choice. | §8.1 |
 
 ### 2.2 Decided by the planner (small gaps, owner may override)
 
@@ -635,7 +636,7 @@ One card per group. From 1024 px the cards sit in two columns (max 960 px): Back
 
 ### 8.1 Guidelines
 
-- **Layout (D12):** mobile-first. Content sits on **cards** (hairline border) over a tinted page colour. Breakpoints: **< 768 px** app bar + collapsible menu, one column, max 720 px, phone gutter 16 px; **≥ 768 px** top navbar, still one column (max 720 px, centred); **≥ 1024 px** multi-column pages up to 1200 px: List build = list column ≤ 720 + library column 400; Library = sections column 360 + section detail; Lists = 3-column card grid; Import = the three ways in side by side; Settings = two columns (max 960). Shopping mode is always one centred 720 px column. Sheets become centred 480 px dialogs from 1024 px (confirms 320–340 px). Respect `env(safe-area-inset-*)` for notch and home indicator (`viewport-fit=cover`).
+- **Layout (D12):** mobile-first. Content sits on **cards** (hairline border) over a tinted page colour. Breakpoints: **< 768 px** app bar + collapsible menu, one column, max 720 px, phone gutter 16 px; **≥ 768 px** top navbar, still one column (max 720 px, centred). Below 1024 px the shell applies this cap to every page, and the bottom bar's content lines up with the column (D16); **≥ 1024 px** multi-column pages up to 1200 px: List build = list column ≤ 720 + library column 400; Library = sections column 360 + section detail; Lists = 3-column card grid; Import = the three ways in side by side; Settings = two columns (max 960). Shopping mode is always one centred 720 px column. Sheets become centred 480 px dialogs from 1024 px (confirms 320–340 px). Respect `env(safe-area-inset-*)` for notch and home indicator (`viewport-fit=cover`).
 - **Touch:** every target at least 44 × 44 px; shopping-mode rows at least 56 px tall. Primary actions in thumb reach (bottom of the screen on mobile).
 - **Theme:** light and dark, following the system by default. One accent colour (a fresh green), neutral greys, WCAG 2.1 AA contrast for text and controls in both themes.
 - **Typography:** system font stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`), no web fonts. Content and inputs 17 px (never below 16 px, so iOS doesn't zoom on input focus); 14–15 px only for secondary metadata. Type scale in §8.2.
@@ -1161,13 +1162,14 @@ Sizes: S ≈ ½ day, M ≈ 1–2 days, L ≈ 3–5 days. Model tiers: **Top = Op
 | LST-21 | Settings screen (export backup, theme, install help, delete all, about), backup reminder and install banners, `useInstallPrompt` | M5 | M | Mid | LST-20, LST-12 | §7.9, §10.6, §11.5, §12 | — |
 | LST-22 | PWA: vite-plugin-pwa, manifest, icons, update strategy (P1), offline, installability test | M6 Release | M | Mid | LST-03 | §11 | 9, 10 |
 | LST-23 | Deployment: `vercel.json` (rewrites, caching, CSP and headers), preview with the same headers, CSP/console-error E2E guard | M6 | S | Mid | LST-22 | §14 | 12 (CSP) |
-| LST-24 | Release hardening: complete E2E suite on all 3 projects, axe scans, Lighthouse script and thresholds, responsive check at 360, 768 and 1280 px | M6 | M | Mid | LST-14, LST-15, LST-19, LST-21, LST-23, LST-26, LST-27, LST-28 | §15 | all |
+| LST-24 | Release hardening: complete E2E suite on all 3 projects, axe scans, Lighthouse script and thresholds, responsive check at 360, 768 and 1280 px | M6 | M | Mid | LST-14, LST-15, LST-19, LST-21, LST-23, LST-26, LST-27, LST-28, LST-29 | §15 | all |
 | LST-25 | README and Decisions, manual checklist, licences | M6 | S | Small | LST-24 | §16 | — |
 | LST-26 | Archive screen and archived read-only list (Duplicate as new list, Restore, Delete) | M3 | M | Mid | LST-13 | §7.7, §7.8 | 6 |
 | LST-27 | QR scanning: camera scanner and QR image upload on the Import page | M4 | M | Mid | LST-19 | §9.7 | 11 |
 | LST-28 | Backup import UI: preview on `/import`, Replace all confirm with auto-backup, Merge, Settings "Import backup" | M5 | M | Mid | LST-19, LST-20, LST-21 | §10.3–§10.5 | backup |
+| LST-29 | One 720 px column below 1024 px, in the shell and bottom bar (D16) | M6 | S | Mid | LST-03, LST-10, LST-12, LST-21 | §8.1, D16 | layout |
 
-**Totals:** 28 stories (D13): 2 S, 21 M, 5 L. Top tier 3 (LST-09, LST-17, LST-20), Mid 24, Small 1. Story files: `stories/` (index in `stories/README.md`).
+**Totals:** 29 stories (D13, D16): 3 S, 21 M, 5 L. Top tier 3 (LST-09, LST-17, LST-20), Mid 25, Small 1. Story files: `stories/` (index in `stories/README.md`).
 
 ### 17.3 Dependency graph
 
@@ -1190,13 +1192,14 @@ flowchart TD
   L12 --> L21
   L19 & L20 & L21 --> L28[LST-28 backup import UI]
   L03 --> L22[LST-22 PWA] --> L23[LST-23 deployment/CSP]
-  L14 & L15 & L19 & L21 & L23 & L26 & L27 & L28 --> L24[LST-24 release hardening] --> L25[LST-25 README]
+  L03 & L10 & L12 & L21 --> L29[LST-29 one column below 1024 px]
+  L14 & L15 & L19 & L21 & L23 & L26 & L27 & L28 & L29 --> L24[LST-24 release hardening] --> L25[LST-25 README]
 ```
 
 ### 17.4 Suggested parallel tracks
 - After LST-01 → LST-07: **Track UI base** LST-02 → LST-04 → LST-03, LST-06; **Track data** LST-08 → LST-09; LST-05 when LST-04 and LST-09 are done.
 - Then **Library UI** (LST-10 → LST-11), **Lists UI** (LST-12 → LST-13 → LST-15, LST-26) and **Sharing core** (LST-16 → LST-17 → LST-20) in parallel; LST-22 → LST-23 any time after LST-03.
-- Then LST-14, LST-18 → LST-19 → LST-27, LST-21 → LST-28; finally LST-24 → LST-25.
+- Then LST-14, LST-18 → LST-19 → LST-27, LST-21 → LST-28; LST-29 any time after LST-21 (it touches only the shell, `BottomBar` and `LibraryLayout`); finally LST-24 → LST-25.
 
 ---
 

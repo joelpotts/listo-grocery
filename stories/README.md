@@ -74,13 +74,14 @@ Story files are written but **not yet reviewed** (left uncommitted for the owner
 | [LST-21](LST-21-settings-and-banners.md) | Settings screen and banners | M5 Backup | M | Sonnet 5.5 | LST-12, LST-20 |
 | [LST-22](LST-22-pwa-offline.md) | PWA, manifest, icons and offline | M6 Release | M | Sonnet 5.5 | LST-03 |
 | [LST-23](LST-23-deployment-headers.md) | Deployment headers and CSP guard | M6 Release | S | Sonnet 5.5 | LST-22 |
-| [LST-24](LST-24-release-hardening.md) | Release hardening | M6 Release | M | Sonnet 5.5 | LST-14, LST-15, LST-19, LST-21, LST-23, LST-26, LST-27, LST-28 |
+| [LST-24](LST-24-release-hardening.md) | Release hardening | M6 Release | M | Sonnet 5.5 | LST-14, LST-15, LST-19, LST-21, LST-23, LST-26, LST-27, LST-28, LST-29 |
 | [LST-25](LST-25-readme.md) | README and Decisions | M6 Release | S | Haiku 5.5 | LST-24 |
 | [LST-26](LST-26-archive.md) | Archive screen and archived list | M3 Lists | M | Sonnet 5.5 | LST-13 |
 | [LST-27](LST-27-qr-scanning.md) | QR scanning: camera and image upload | M4 Sharing | M | Sonnet 5.5 | LST-19 |
 | [LST-28](LST-28-backup-import-ui.md) | Backup import UI | M5 Backup | M | Sonnet 5.5 | LST-19, LST-20, LST-21 |
+| [LST-29](LST-29-one-column-layout.md) | One 720 px column below 1024 px | M6 Release | S | Sonnet 5.5 | LST-03, LST-10, LST-12, LST-21 |
 
-**Totals:** 28 stories: 2 S, 21 M, 5 L. Opus 5.5: 3 (LST-09, LST-17, LST-20); Sonnet 5.5: 24; Haiku 5.5: 1 (LST-25).
+**Totals:** 29 stories: 3 S, 21 M, 5 L. Opus 5.5: 3 (LST-09, LST-17, LST-20); Sonnet 5.5: 25; Haiku 5.5: 1 (LST-25).
 
 ## Dependency graph and parallel tracks
 
@@ -89,5 +90,5 @@ The Mermaid graph and the suggested parallel tracks are in PLAN §17.3 and §17.
 - **Start:** LST-01, then LST-07.
 - **Then in parallel:** UI base (LST-02 → LST-04 → LST-03, LST-05, LST-06) and data (LST-08 → LST-09).
 - **Then in parallel:** Library UI (LST-10 → LST-11), Lists UI (LST-12 → LST-13 → LST-15, LST-26), Sharing core (LST-16 → LST-17 → LST-20); LST-22 → LST-23 any time after LST-03.
-- **Then:** LST-14, LST-18 → LST-19 → LST-27, LST-21 → LST-28.
+- **Then:** LST-14, LST-18 → LST-19 → LST-27, LST-21 → LST-28. LST-29 any time after LST-21.
 - **Finally:** LST-24 → LST-25.

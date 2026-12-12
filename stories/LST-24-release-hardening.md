@@ -5,7 +5,7 @@
 | Milestone | M6 Release |
 | Size | **M** |
 | Model | **Sonnet 5.5** |
-| Depends on | LST-14, LST-15, LST-19, LST-21, LST-23, LST-26, LST-27, LST-28 |
+| Depends on | LST-14, LST-15, LST-19, LST-21, LST-23, LST-26, LST-27, LST-28, LST-29 |
 | Plan refs | PLAN §15 (all), §8.1, §8.5, §8.6, §14.1, §14.3, D4, D12 |
 | Design refs | "Listo design" boards — every board, for the responsive check only (frames at 390 × 844, 360 × 640, 1280 × 820; no frame shows 768 px, PLAN §8.1) |
 
