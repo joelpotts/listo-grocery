@@ -140,14 +140,16 @@ onUnmounted(() => {
 .import-view {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-16);
+}
+
+.import-view__file {
+  align-self: flex-start;
 }
 
 .import-view__cards {
   display: flex;
   flex-direction: column;
-  align-self: stretch;
   gap: var(--space-16);
 }
 
