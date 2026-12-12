@@ -16,8 +16,8 @@ import type {
 } from '@/domain/types';
 import { MAX_NAME_LENGTH, MAX_NOTE_LENGTH, clampQuantity, truncate } from '@/domain/validation';
 
-// The backup file format and its validation (PLAN §10.1). Pure: no Dexie, so `src/sharing/decode.ts`
-// can use it. Reading and writing the database is in `backup.ts`.
+// The backup file format and its validation (PLAN §10.1). Pure (no Dexie, no `@/db`), so
+// `src/sharing/decode.ts` can use it. Reading and writing the database is in `src/db/backup.ts`.
 
 /** The records of the five data tables, with their ids (P16: no `meta`). */
 export interface BackupData {

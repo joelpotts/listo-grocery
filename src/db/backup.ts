@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 
-import type { Backup, BackupData } from '@/db/backupFormat';
+import type { Backup, BackupData } from '@/domain/backupFormat';
 import { now } from '@/db/clock';
 import { noteFirstData } from '@/db/firstData';
 import { newSection, nextOrder } from '@/db/importPlan';
@@ -12,8 +12,8 @@ import { db } from '@/db/schema';
 import type { LibraryItem, ListItem, Section, ShoppingList } from '@/domain/types';
 import type { SharedLibItem, SharedSection } from '@/sharing/envelope';
 
-export { countBackup, validateBackup } from '@/db/backupFormat';
-export type { Backup, BackupData } from '@/db/backupFormat';
+export { countBackup, validateBackup } from '@/domain/backupFormat';
+export type { Backup, BackupData } from '@/domain/backupFormat';
 
 /** Replace all and Merge write the five data tables; `meta` is in the transaction but kept (PLAN §10.4). */
 const ALL_TABLES = [db.sections, db.subsections, db.items, db.lists, db.listItems, db.meta];
