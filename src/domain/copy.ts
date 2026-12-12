@@ -52,6 +52,8 @@ export const copy = {
   undo: 'Undo',
   restored: 'Restored',
   undoFailed: "Couldn't undo that.",
+  moveUp: 'Move up',
+  moveDown: 'Move down',
 
   // --- Library ---
   sectionMissing: 'This section no longer exists.',
@@ -73,8 +75,6 @@ export const copy = {
   noteLabel: 'Note',
   edit: 'Edit',
   sortItemsAZ: 'Sort items A–Z',
-  moveUp: 'Move up',
-  moveDown: 'Move down',
   libraryEmpty: 'Group the things you buy into sections like Breakfast or Cleaning.',
   chooseSection: "Choose a section to see what's in it.",
   deleteSectionConfirm: (name: string, counts: { subsections: number; items: number }): string => {
@@ -109,8 +109,6 @@ export const copy = {
   startShopping: 'Start shopping',
   menuDuplicate: 'Duplicate',
   menuArchive: 'Archive',
-  menuMoveUp: 'Move up',
-  menuMoveDown: 'Move down',
 
   // --- Shopping ---
 

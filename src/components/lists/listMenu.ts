@@ -24,8 +24,8 @@ export function listMenuItems(position: { isFirst: boolean; isLast: boolean }): 
   return [
     { id: 'duplicate', label: copy.menuDuplicate, icon: 'copy' },
     { id: 'archive', label: copy.menuArchive, icon: 'archive' },
-    { id: 'moveUp', label: copy.menuMoveUp, icon: 'move-up', disabled: position.isFirst },
-    { id: 'moveDown', label: copy.menuMoveDown, icon: 'move-down', disabled: position.isLast },
+    { id: 'moveUp', label: copy.moveUp, icon: 'move-up', disabled: position.isFirst },
+    { id: 'moveDown', label: copy.moveDown, icon: 'move-down', disabled: position.isLast },
     { id: 'delete', label: copy.delete, icon: 'delete', danger: true },
   ];
 }

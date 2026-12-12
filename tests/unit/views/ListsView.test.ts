@@ -297,8 +297,8 @@ describe('ListsView menu', () => {
       .filter((item) => item.getAttribute('aria-disabled') === 'true')
       .map((item) => item.textContent.trim());
 
-    expect(disabledOfFirst).toEqual([copy.menuMoveUp]);
-    expect(disabledOfSecond).toEqual([copy.menuMoveDown]);
+    expect(disabledOfFirst).toEqual([copy.moveUp]);
+    expect(disabledOfSecond).toEqual([copy.moveDown]);
   });
 
   it('Move up and Move down reorder the lists', async () => {
@@ -307,10 +307,10 @@ describe('ListsView menu', () => {
     await seedList('Third', []);
     await mountLists();
 
-    await chooseMenuItem('Third', copy.menuMoveUp);
+    await chooseMenuItem('Third', copy.moveUp);
     await vi.waitFor(() => expect(listNames()).toEqual(['First', 'Third', 'Second']));
 
-    await chooseMenuItem('First', copy.menuMoveDown);
+    await chooseMenuItem('First', copy.moveDown);
     await vi.waitFor(() => expect(listNames()).toEqual(['Third', 'First', 'Second']));
     expect((await getActiveLists()).map((list) => list.name)).toEqual(['Third', 'First', 'Second']);
   });
