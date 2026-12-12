@@ -38,7 +38,10 @@ test.describe('Settings', () => {
 });
 
 test.describe('Backup reminder', () => {
-  test('shows after 30 days, can be dismissed and stays dismissed', async ({ page }, testInfo) => {
+  test('shows after 30 days, can be dismissed and stays dismissed', async ({
+    page,
+    browserName,
+  }, testInfo) => {
     await page.clock.setFixedTime(new Date('2026-12-09T12:00:00'));
     await createList(page);
     await expect(page.getByText(REMINDER)).toHaveCount(0);
@@ -46,9 +49,12 @@ test.describe('Backup reminder', () => {
     await page.clock.setFixedTime(new Date('2027-01-09T12:00:00'));
     await page.reload();
     await expect(page.getByText(REMINDER)).toBeVisible();
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
-      await page.screenshot({ path: testInfo.outputPath(`backup-reminder-${colorScheme}.png`) });
+    // WebKit injects a style element for screenshots, which the CSP blocks and the guard reports.
+    if (browserName !== 'webkit') {
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.screenshot({ path: testInfo.outputPath(`backup-reminder-${colorScheme}.png`) });
+      }
     }
 
     await page.getByRole('button', { name: 'Close' }).click();
