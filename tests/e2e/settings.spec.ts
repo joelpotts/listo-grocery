@@ -44,6 +44,9 @@ test.describe('Backup reminder', () => {
   }, testInfo) => {
     await page.clock.setFixedTime(new Date('2026-12-09T12:00:00'));
     await createList(page);
+    // createList ends on the new list's build page (LST-13); the banner lives on Lists.
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText(REMINDER)).toHaveCount(0);
 
     await page.clock.setFixedTime(new Date('2027-01-09T12:00:00'));
