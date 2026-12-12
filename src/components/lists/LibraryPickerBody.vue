@@ -137,6 +137,7 @@ defineExpose({ focusSearch: () => search.value?.focus() });
           >
             <template #summary>
               <span class="picker-body__name">{{ section.name }}</span>
+              {{ ' ' }}
               <span class="picker-body__count">{{ formatItemCount(itemCountOf(section)) }}</span>
             </template>
             <ul class="picker-body__list picker-body__list--nested">
@@ -158,6 +159,7 @@ defineExpose({ focusSearch: () => search.value?.focus() });
                 >
                   <template #summary>
                     <span class="picker-body__name">{{ subsection.name }}</span>
+                    {{ ' ' }}
                     <span class="picker-body__count">
                       {{ formatItemCount(subsection.items.length) }}
                     </span>
@@ -245,7 +247,7 @@ defineExpose({ focusSearch: () => search.value?.focus() });
 }
 
 .picker-body__count {
-  margin-left: var(--space-8);
+  margin-left: var(--space-4);
   color: var(--color-text-muted);
   font: var(--type-small);
 }

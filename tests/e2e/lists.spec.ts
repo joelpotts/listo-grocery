@@ -1,7 +1,8 @@
 import { expect, test } from './fixtures';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
-import { createList } from './helpers/lists';
+import { addSubsection, createSection } from './helpers/library';
+import { createList, openPicker } from './helpers/lists';
 import { seedDatabase } from './helpers/seed';
 
 const FIXED_NOON = new Date('2026-12-09T12:00:00');
@@ -251,3 +252,80 @@ async function touchDrag(
   }
   await send('touchEnd');
 }
+
+async function buildDinnerLibrary(page: Page): Promise<void> {
+  await createSection(page, 'Dinner');
+  await addSubsection(page, 'Dinner', 'Risotto', ['Rice', 'Chicken stock', 'Parmesan']);
+  await addSubsection(page, 'Dinner', 'Pasta', ['Spaghetti', 'Parmesan']);
+}
+
+function quantityOf(page: Page, name: string): Locator {
+  return page.getByRole('button', { name: `Decrease quantity of ${name}` }).locator('..');
+}
+
+test.describe('library picker', () => {
+  test('J2: Add next to Risotto adds three items', async ({ page }) => {
+    await page.clock.setFixedTime(FIXED_NOON);
+    await buildDinnerLibrary(page);
+    await createList(page);
+    await openPicker(page);
+
+    await page.getByRole('button', { name: /^Dinner/ }).click();
+    await page.getByRole('button', { name: 'Add Risotto', exact: true }).click();
+
+    await expect(page.getByRole('status')).toHaveText('Added 3 from Risotto');
+    for (const name of ['Rice', 'Chicken stock', 'Parmesan']) {
+      await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+      await expect(quantityOf(page, name)).toHaveText('1');
+    }
+  });
+
+  test('J3: merging Parmesan offers +1', async ({ page }) => {
+    await page.clock.setFixedTime(FIXED_NOON);
+    await buildDinnerLibrary(page);
+    await createList(page);
+    await openPicker(page);
+    await page.getByRole('button', { name: /^Dinner/ }).click();
+    await page.getByRole('button', { name: 'Add Risotto', exact: true }).click();
+
+    await page.getByRole('button', { name: /^Pasta/ }).click();
+    await page.getByRole('button', { name: 'Add Parmesan', exact: true }).click();
+
+    await expect(page.getByRole('status')).toContainText(
+      'Parmesan is already on the list (from Risotto)',
+    );
+    await expect(quantityOf(page, 'Parmesan')).toHaveText('1');
+    await expect(
+      page.getByRole('button', { name: 'Parmesan', exact: true }).locator('..'),
+    ).toContainText('Risotto, Pasta');
+    await page.getByRole('status').getByRole('button', { name: '+1' }).click();
+    await expect(quantityOf(page, 'Parmesan')).toHaveText('2');
+  });
+
+  test('lays out 720 px, 24 px and 400 px at 1280 px and centres the toast over the list', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'Desktop Chrome', 'Layout is checked on desktop only');
+    await page.setViewportSize({ width: 1280, height: 820 });
+    await page.clock.setFixedTime(FIXED_NOON);
+    await buildDinnerLibrary(page);
+    await createList(page);
+    await openPicker(page);
+    await page.getByRole('button', { name: /^Dinner/ }).click();
+    await page.getByRole('button', { name: 'Add Risotto', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('Added 3 from Risotto');
+
+    // The list column is the toast anchor (PLAN §8.6 #5); the library column is the complementary landmark.
+    const listBox = await page.locator('[data-toast-anchor]').last().boundingBox();
+    const libraryBox = await page
+      .getByRole('complementary', { name: 'Add from library' })
+      .boundingBox();
+    const toastBox = await page.getByRole('status').boundingBox();
+
+    expect(listBox?.width).toBe(720);
+    expect(libraryBox?.width).toBe(400);
+    expect((libraryBox?.x ?? 0) - ((listBox?.x ?? 0) + (listBox?.width ?? 0))).toBe(24);
+    const toastCentre = (toastBox?.x ?? 0) + (toastBox?.width ?? 0) / 2;
+    expect(Math.abs(toastCentre - ((listBox?.x ?? 0) + (listBox?.width ?? 0) / 2))).toBeLessThan(2);
+  });
+});

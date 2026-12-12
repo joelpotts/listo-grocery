@@ -121,7 +121,8 @@ describe('LibraryPicker accordion', () => {
   it('shows sections collapsed with counts, then direct items before subsections', async () => {
     await mountPicker(await seedStandard());
 
-    expect(toggleStarting('Dinner').textContent).toContain('6 items');
+    // The name and the count are separated by a space, so the accessible name reads "Dinner 6 items".
+    expect(toggleStarting('Dinner').textContent.replace(/\s+/g, ' ').trim()).toBe('Dinner 6 items');
     expect(toggleStarting('Dairy').textContent).toContain('1 item');
     expect(document.body.textContent).not.toContain('Salt');
 
