@@ -111,7 +111,7 @@ describe('SectionFormSheet', () => {
 
     await save();
 
-    expect(document.body.textContent).toContain('There is already a section called dinner.');
+    expect(document.body.textContent).toContain('There is already a section called Dinner.');
     expect(field('Name').value).toBe('dinner');
     expect(await db.sections.count()).toBe(1);
   });

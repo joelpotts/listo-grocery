@@ -65,6 +65,12 @@ const nextOrder = (siblings: readonly { order: number }[]): number =>
 const hasName = (siblings: readonly { name: string }[], name: string): boolean =>
   siblings.some((sibling) => nameKey(sibling.name) === nameKey(name));
 
+/** The sibling whose name has the same `nameKey`, if any: duplicate messages name it as stored. */
+const nameOwner = <T extends { name: string }>(
+  siblings: readonly T[],
+  name: string,
+): T | undefined => siblings.find((sibling) => nameKey(sibling.name) === nameKey(name));
+
 /** Validates name then note (PLAN §5.3); the first failure wins. */
 function validateInput(input: NameInput): Result<ValidInput> {
   const name = validateName(input.name);
@@ -194,8 +200,9 @@ export async function createSection(input: NameInput): Promise<Result<Section>> 
       return valid;
     }
     const sections = await db.sections.toArray();
-    if (hasName(sections, valid.value.name)) {
-      return err('duplicate', copy.duplicateSection(valid.value.name), 'name');
+    const owner = nameOwner(sections, valid.value.name);
+    if (owner !== undefined) {
+      return err('duplicate', copy.duplicateSection(owner.name), 'name');
     }
     const section: Section = newFields(valid.value, sections);
     await db.sections.add(section);
@@ -219,8 +226,9 @@ export async function updateSection(id: ID, input: NameInput): Promise<Result<Se
       return valid;
     }
     const others = (await db.sections.toArray()).filter((section) => section.id !== id);
-    if (hasName(others, valid.value.name)) {
-      return err('duplicate', copy.duplicateSection(valid.value.name), 'name');
+    const owner = nameOwner(others, valid.value.name);
+    if (owner !== undefined) {
+      return err('duplicate', copy.duplicateSection(owner.name), 'name');
     }
     const section = edited(stored, valid.value);
     if (section === null) {
@@ -291,8 +299,9 @@ export async function createSubsection(
         return valid;
       }
       const siblings = await db.subsections.where('sectionId').equals(sectionId).toArray();
-      if (hasName(siblings, valid.value.name)) {
-        return err('duplicate', copy.duplicateSubsection(valid.value.name), 'name');
+      const owner = nameOwner(siblings, valid.value.name);
+      if (owner !== undefined) {
+        return err('duplicate', copy.duplicateSubsection(owner.name), 'name');
       }
       const subsection: Subsection = { ...newFields(valid.value, siblings), sectionId };
       await db.subsections.add(subsection);
@@ -317,13 +326,12 @@ export async function updateSubsection(id: ID, input: NameInput): Promise<Result
       return valid;
     }
     const siblings = await db.subsections.where('sectionId').equals(stored.sectionId).toArray();
-    if (
-      hasName(
-        siblings.filter((sibling) => sibling.id !== id),
-        valid.value.name,
-      )
-    ) {
-      return err('duplicate', copy.duplicateSubsection(valid.value.name), 'name');
+    const owner = nameOwner(
+      siblings.filter((sibling) => sibling.id !== id),
+      valid.value.name,
+    );
+    if (owner !== undefined) {
+      return err('duplicate', copy.duplicateSubsection(owner.name), 'name');
     }
     const subsection = edited(stored, valid.value);
     if (subsection === null) {

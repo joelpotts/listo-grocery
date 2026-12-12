@@ -174,9 +174,17 @@ describe('uniqueness', () => {
 
     expect(error).toEqual({
       code: 'duplicate',
-      message: 'There is already a section called dinner.',
+      message: 'There is already a section called Dinner.',
       field: 'name',
     });
+  });
+
+  it('names the taken section as stored when a rename clashes', async () => {
+    const { sections } = await seedLibrary({ Dinner: [], Lunch: [] });
+
+    const error = errorOf(await updateSection(sections.Lunch!.id, { name: 'DINNER' }));
+
+    expect(error.message).toBe('There is already a section called Dinner.');
   });
 
   it('rejects a subsection name in the same section but allows it in another', async () => {
@@ -184,7 +192,7 @@ describe('uniqueness', () => {
 
     const error = errorOf(await createSubsection(sections.Dinner!.id, { name: 'risotto' }));
 
-    expect(error.message).toBe('There is already a subsection called risotto here.');
+    expect(error.message).toBe('There is already a subsection called Risotto here.');
     expect((await createSubsection(sections.Lunch!.id, { name: 'Risotto' })).ok).toBe(true);
   });
 
@@ -244,7 +252,7 @@ describe('uniqueness', () => {
     const subsection = errorOf(await updateSubsection(pasta.id, { name: 'risotto' }));
     const item = errorOf(await updateItem(items[0]!.id, { name: 'parmesan' }));
 
-    expect(subsection.message).toBe('There is already a subsection called risotto here.');
+    expect(subsection.message).toBe('There is already a subsection called Risotto here.');
     expect(item.message).toBe('parmesan is already in Risotto.');
     expect(risotto.name).toBe('Risotto');
   });
