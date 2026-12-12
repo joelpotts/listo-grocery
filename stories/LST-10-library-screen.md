@@ -70,7 +70,7 @@ interface Props { open: boolean; section?: Pick<Section, 'id' | 'name' | 'note'>
 - Focus starts in Name. Enter in Name saves. Save calls `createSection({ name, note })` (added at the end) or `updateSection(id, { name, note })`.
 - Errors show inline under Name with a red outline and icon (`TextField` `error`), and focus goes back to Name (Library board, "Name error"). The repo returns `Result` errors with `code`, `message` and `field` (LST-07/LST-08): show `error.message` under the field named by `error.field` (`'name'` for both cases below) and focus that field:
   - `required` → "Enter a name."
-  - `duplicate` → "There is already a section called Dinner." (PLAN §5.3)
+  - `duplicate` → "There is already a section called Dinner." (PLAN §5.3; the repo puts the name as typed in the message)
 - On success the sheet closes and focus returns to the opener. No toast. The user stays on the Library screen.
 
 ### Delete flow (`src/composables/useDeleteSection.ts`, reused by LST-11)
@@ -149,7 +149,7 @@ export function useDeleteSection(): {
 - [ ] Pointer drag (handed over from LST-06): dragging "Dinner" by its handle below "Cleaning" saves the new order and it survives a reload — E2E in `tests/e2e/library.spec.ts` with mouse on Desktop Chrome and touch on Pixel 7.
 - [ ] Sections show in `order` with name, one-line note and count ("24 items", "1 item", "No items") — component test `tests/unit/views/LibraryView.test.ts`.
 - [ ] Before the first live-query emission neither the empty state nor the card renders; with no sections the empty state and its "Add section" button show, with no bottom bar and no Sort A–Z — component test.
-- [ ] New section: saving "Dinner" adds it at the end. Saving an empty name shows "Enter a name." with focus in Name. The "6 / 80" counter shows while Name has focus and is hidden after blur with 6 characters. Saving "dinner" when "Dinner" exists shows "There is already a section called Dinner.". Names at 80 characters save; the field stops at 80 (`maxlength`). Notes stop at 200 — component test `SectionFormSheet.test.ts`.
+- [ ] New section: saving "Dinner" adds it at the end. Saving an empty name shows "Enter a name." with focus in Name. The "6 / 80" counter shows while Name has focus and is hidden after blur with 6 characters. Saving "dinner" when "Dinner" exists shows "There is already a section called dinner." (the repo echoes the name as typed, LST-08). Names at 80 characters save; the field stops at 80 (`maxlength`). Notes stop at 200 — component test `SectionFormSheet.test.ts`.
 - [ ] Edit pre-fills name and note and saves through `updateSection`; the title reads "Edit section" — component test.
 - [ ] Sort A–Z orders sections A–Z, shows no toast, and is disabled with 0 or 1 sections — component test.
 - [ ] Menu Move up is disabled on the first row and Move down on the last; using them calls `reorderSections` with the new order — component test.

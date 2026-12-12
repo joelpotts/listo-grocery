@@ -1,5 +1,8 @@
 import type { ImportChoice } from '@/domain/types';
 
+const countOf = (count: number, noun: string): string =>
+  `${count} ${noun}${count === 1 ? '' : 's'}`;
+
 /** Every user-facing string (PLAN §13.3). Add new strings at the end of your area. */
 export const copy = {
   // --- Common ---
@@ -58,6 +61,32 @@ export const copy = {
   duplicateItemInSection: (name: string): string => `${name} is already in this section.`,
   duplicateItemIn: (name: string, containerName: string): string =>
     `${name} is already in ${containerName}.`,
+  libraryTitle: 'Library',
+  sectionsLabel: 'Sections',
+  sortAZ: 'Sort A–Z',
+  sectionButton: 'Section',
+  addSection: 'Add section',
+  newSection: 'New section',
+  editSection: 'Edit section',
+  deleteSection: 'Delete section',
+  nameLabel: 'Name',
+  noteLabel: 'Note',
+  edit: 'Edit',
+  sortItemsAZ: 'Sort items A–Z',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  libraryEmpty: 'Group the things you buy into sections like Breakfast or Cleaning.',
+  chooseSection: "Choose a section to see what's in it.",
+  deleteSectionConfirm: (name: string, counts: { subsections: number; items: number }): string => {
+    const parts: string[] = [];
+    if (counts.subsections > 0) {
+      parts.push(countOf(counts.subsections, 'subsection'));
+    }
+    if (counts.items > 0) {
+      parts.push(countOf(counts.items, 'item'));
+    }
+    return `Delete ${name} and its ${parts.join(' and ')}?`;
+  },
 
   // --- Lists ---
   listMissing: 'This list no longer exists.',

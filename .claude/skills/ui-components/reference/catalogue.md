@@ -37,9 +37,9 @@ Last checked against the code: 2026-12-12 (LST-02, 03, 04, 06 built). Visual spe
 
 | Component | Status | Notes |
 |---|---|---|
-| `library/SectionRow`, `library/SubsectionRow`, `library/LibraryItemRow`, `library/ItemEditSheet`, `library/SectionFormSheet` | planned (LST-10, LST-11) | PLAN §7.2–7.3 |
+| `library/SectionRow`, `library/SectionFormSheet`, `library/SectionsScreen`, `library/LibraryLayout` | exists (LST-10) | `SectionRow`: `section: SectionSummary`, `handle` (from `DragList`'s slot), `isFirst`, `isLast`; emits `edit`, `sortItems`, `moveUp`, `moveDown`, `delete`; the row link goes to `/library/:sectionId`, the current section gets `aria-current="page"` and the accent tint. `SectionFormSheet`: `v-model:open`, `section?` (`id`, `name`, `note`; none = new); creates or updates through the repo, shows `Result` errors under Name, emits `saved(section)`; LST-11 reuses it for the section header's Edit. `SectionsScreen`: `sections` (`undefined` while loading); header, Sort A–Z, + Section (bottom bar below 1024 px), the sections card, the empty state, the form sheet and the delete `ConfirmDialog`. `LibraryLayout`: `isEmpty`; slots `master` (the sections screen) and default (the child `<RouterView>`, the detail column LST-11 fills); picks one screen or master-detail from `useBreakpoints().isWide` | `/library` and `/library/:sectionId` |
+| `library/SubsectionRow`, `library/LibraryItemRow`, `library/ItemEditSheet` | planned (LST-11) | PLAN §7.3 |
 | `lists/ListRow`, `lists/ListCard`, `lists/ListItemRow`, `lists/ListItemEditSheet`, `lists/ArchivedList` | planned (LST-12, LST-13, LST-26) | PLAN §7.4–7.5, §7.8; `ListCard` is the ≥ 1024 px grid card (progress bar, Start shopping, ⋮, handle) |
-| `library/LibraryLayout` | planned (LST-10) | ≥ 1024 px master-detail: sections column 360 px + detail `<RouterView>`; < 1024 px shows one screen at a time (PLAN §7.1, §7.2) |
 | `lists/LibraryPicker` | planned (LST-14) | Full-screen sheet < 1024 px; 400 px library column ≥ 1024 px, open by default, × hides; open state in the `picker` store (PLAN §7.5.5) |
 | `shopping/ShopRow`, `shopping/ShopProgress` | planned (LST-15) | Rows 60 px, 30 px round checkbox (PLAN §7.6, §8.6 #4) |
 | `sharing/ShareSheet` | planned (LST-18) | PLAN §9.4; opened from every list, section and subsection menu |
