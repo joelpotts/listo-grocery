@@ -51,7 +51,7 @@ Frame sizes: phone **390 × 844** (safe areas top 47, bottom 34), checks at **36
 | Layout numbers (gutter 16, app bar 56, navbar 64, page 1200, list column 720, library column 400, master list 360, dialog 480, stepper 112, rows 52/60; breakpoints 768 and 1024) | layout tokens and breakpoint constants (PLAN §8.2) |
 | Elevation (cards with hairlines on a tinted page; raised layers: light shadows / dark borders) | elevation rules in PLAN §8.2; content cards never have shadows |
 | Icon drawings | the matching **Lucide** icons in `AppIcon` (bundled, MIT); the board's drawings are references |
-| App icon | PNGs in `public/icons/` and `public/apple-touch-icon.png`, a plain `--color-accent` placeholder with no mark (PLAN D17) until the owner's logo lands (LST-30); never exported from the board's SVG markup or re-drawn from the board's check mark |
+| App icon | PNGs in `public/icons/` and `public/apple-touch-icon.png`, re-drawn from the mark (white check on `--color-accent`), not exported from the board's SVG markup |
 | Buttons, sheets, rows, menus, toasts, banners | the components in `catalogue.md` |
 
 If the design needs a value no token covers, add a token (and note it in the report and PLAN §8.2). Never paste a raw value into a component.

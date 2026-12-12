@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import AppLogo from '@/components/AppLogo.vue';
 
 describe('AppLogo', () => {
-  it('is a plain rounded square of the brand green (placeholder, D17)', () => {
+  it('draws the check in a rounded square with the brand colours', () => {
     const wrapper = mount(AppLogo);
 
     expect(wrapper.find('svg').attributes('aria-hidden')).toBe('true');
@@ -16,7 +16,12 @@ describe('AppLogo', () => {
       rx: '6',
       fill: 'var(--color-brand)',
     });
-    expect(wrapper.find('path').exists()).toBe(false);
+    expect(wrapper.find('path').attributes()).toMatchObject({
+      d: 'M16.8 8.4 10.2 15 7.2 12',
+      fill: 'none',
+      stroke: 'var(--color-on-brand)',
+      'stroke-width': '2.5',
+    });
   });
 
   it('is 28 px by default and takes a size', () => {
