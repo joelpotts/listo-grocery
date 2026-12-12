@@ -49,6 +49,25 @@ describe('copy', () => {
     ['duplicateItemIn', copy.duplicateItemIn('Rice', 'Risotto'), 'Rice is already in Risotto.'],
     ['duplicateListItem', copy.duplicateListItem('Rice'), 'Rice is already on this list.'],
     ['defaultListBase', copy.defaultListBase(9, 'Dec'), 'Shopping 9 Dec'],
+    ['archiveLink', copy.archiveLink(1), 'Archive (1)'],
+    [
+      'duplicatedToast',
+      copy.duplicatedToast('Shopping 9 Dec'),
+      'Made a new list from Shopping 9 Dec',
+    ],
+    [
+      'deleteListConfirm',
+      copy.deleteListConfirm('Shopping 9 Dec', 12),
+      'Delete Shopping 9 Dec and its 12 items?',
+    ],
+    [
+      'deleteListConfirm (one)',
+      copy.deleteListConfirm('Shopping 9 Dec', 1),
+      'Delete Shopping 9 Dec and its 1 item?',
+    ],
+    ['listMeta', copy.listMeta(6, 1), '6 items · 1 in cart'],
+    ['listMeta (one)', copy.listMeta(1, 0), '1 item'],
+    ['listMeta (none)', copy.listMeta(0, 0), 'No items'],
   ])('%s', (_key, actual, expected) => {
     expect(actual).toBe(expected);
   });

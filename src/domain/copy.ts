@@ -64,6 +64,24 @@ export const copy = {
   duplicateListItem: (name: string): string => `${name} is already on this list.`,
   defaultListBase: (day: number, month: string): string => `Shopping ${day} ${month}`,
   otherGroup: 'Other',
+  listsTitle: 'Lists',
+  newList: 'New list',
+  archiveLink: (count: number): string => `Archive (${count})`,
+  listsEmpty: 'Make a list, then add things from your library or type them in.',
+  listArchived: 'List archived',
+  duplicatedToast: (name: string): string => `Made a new list from ${name}`,
+  deleteListTitle: 'Delete list',
+  deleteListConfirm: (name: string, items: number): string =>
+    `Delete ${name} and its ${items === 1 ? '1 item' : `${items} items`}?`,
+  listMeta: (itemCount: number, checkedCount: number): string =>
+    checkedCount > 0
+      ? `${copy.itemCount(itemCount)} · ${copy.inCart(checkedCount)}`
+      : copy.itemCount(itemCount),
+  startShopping: 'Start shopping',
+  menuDuplicate: 'Duplicate',
+  menuArchive: 'Archive',
+  menuMoveUp: 'Move up',
+  menuMoveDown: 'Move down',
 
   // --- Shopping ---
 
