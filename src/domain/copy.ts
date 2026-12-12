@@ -125,6 +125,29 @@ export const copy = {
   startShopping: 'Start shopping',
   menuDuplicate: 'Duplicate',
   menuArchive: 'Archive',
+  menuRename: 'Rename',
+  listNameLabel: 'List name',
+  archiveBackLabel: 'Archive',
+  quickAddPlaceholder: 'Add an item…',
+  quickAddLabel: 'Add an item',
+  listBuildEmpty: 'Add things from your library, or type them above.',
+  listViewLabel: 'List view',
+  viewGrouped: 'Grouped',
+  viewFlat: 'Flat',
+  reorderItemsLabel: 'Reorder items',
+  editItemTitle: 'Edit item',
+  fieldName: 'Name',
+  fieldNote: 'Note',
+  fieldQuantity: 'Quantity',
+  fieldSources: 'Sources',
+  addedByHand: 'Added by hand',
+  plusOne: '+1',
+  mergedToast: (name: string, from?: string): string =>
+    from === undefined
+      ? `${name} is already on the list`
+      : `${name} is already on the list (from ${from})`,
+  addedToast: (name: string): string => `Added ${name}`,
+  removedToast: (name: string): string => `Removed ${name}`,
 
   // --- Shopping ---
 

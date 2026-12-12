@@ -174,7 +174,10 @@ onBeforeUnmount(() => {
 
       <div class="page-header__row">
         <Teleport to="#app-bar-title" defer :disabled="!isInAppBar">
-          <div class="page-header__title-group">
+          <div
+            class="page-header__title-group"
+            :class="{ 'page-header__title-group--app-bar': isInAppBar }"
+          >
             <div
               v-if="editing"
               ref="editRoot"
@@ -277,7 +280,7 @@ onBeforeUnmount(() => {
   letter-spacing: var(--tracking-page-title);
 }
 
-.page-header--app-bar .page-header__title {
+.page-header__title-group--app-bar .page-header__title {
   overflow: hidden;
   font: var(--type-app-bar);
   letter-spacing: normal;
