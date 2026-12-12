@@ -17,7 +17,7 @@ The `/import` page turns a pasted code, an opened share link or a chosen share f
 ### `src/stores/importSession.ts` (Pinia, transient)
 ```ts
 /** Every error the Import page can show. LST-27 widens it with its local kinds ('notListoQr', 'noQrFound'). */
-export type ImportErrorKind = AppErrorCode;
+export type ImportErrorKind = Extract<AppErrorCode, 'unreadable' | 'newer_version' | 'too_large'>;
 type ImportErrorSlot = 'paste' | 'alert';     // under Paste code, or the alert under the buttons
 interface ImportSessionState {
   envelope: Envelope | null;
@@ -27,7 +27,7 @@ interface ImportSessionState {
 }
 // actions: showPreview(envelope, code, { fromLink }), showError(kind, slot), clearError(), reset()
 ```
-`showError` looks the text up in `copy.ts` (`copy.importErrors[kind]`, a `Record<ImportErrorKind, string>`, so a new kind without text fails `typecheck`). When `kind === 'newer_version'` it also calls `checkForUpdate()`, whatever the source (paste, link, file, and later LST-27's scanner and upload).
+`showError` looks the text up in `copy.ts` (`copy.importErrors[kind]`, with one key per `ImportErrorKind`, so a new kind without text fails `typecheck`). When `kind === 'newer_version'` it also calls `checkForUpdate()`, whatever the source (paste, link, file, and later LST-27's scanner and upload).
 
 `ImportView` shows the **input page** when `envelope` is null and the **preview** when it isn't. The session is `reset()` when leaving `/import` (route leave) and after a successful import, **never on entering** `/import` (LST-28 fills the session from Settings and then navigates here). LST-27 (scanner, image upload) and LST-28 (backups) extend this store; keep it small and documented.
 
@@ -176,3 +176,14 @@ Everything quoted above, plus labels "Import", "Paste code", "Paste", "Continue"
 - [ ] Imported names containing `<b>` render as text — component test asserts `textContent`
 - [ ] Looked at with `run-app` at 360x640, 800x900 and 1280x820, light and dark, `--axe` clean on `/import` and on a preview (`/import#<fixture code>`)
 - [ ] `npm run lint && npm run typecheck && npm run test` and `npm run test:e2e` pass
+
+### As built in LST-19
+
+- Files: `src/stores/importSession.ts` (also exports `toImportErrorKind(code)`), `src/views/ImportView.vue`, `src/components/import/` (`PasteCodeCard`, `ImportPreviewPage`, `ImportContents`, `ImportChoices`, `SubsectionTarget`, `subsectionTarget.ts`, `focusPageTitle.ts`), `src/composables/useImportClash.ts` and `useImportRun.ts`, `src/sharing/importNames.ts` (`keepBothName`) and `importOutcome.ts` (`effectiveChoice`). `copy.ts` Import group: `importErrors`, `importTypeLabel`, the choice, clash, caveat and toast helper strings.
+- `ImportErrorKind` is `Extract<AppErrorCode, 'unreadable' | 'newer_version' | 'too_large'>` (the story said `AppErrorCode`, which has five codes that can never reach this page). LST-27 widens it with `| 'notListoQr' | 'noQrFound'` and adds their texts to `copy.importErrors`.
+- `PageHeader` got an optional `eyebrow` prop (small label above the title, in the page). The preview uses `inPage`, so its name is the 26 px page title on phones. LST-28's "Type label 'Backup' above the title" uses the same prop.
+- The page's `<h1>` gets `tabindex="-1"` when `focusPageTitle()` focuses it (it queries `document.querySelector('h1')`, because below 768 px the input page's title sits in the app bar).
+- `ImportView` unmounting resets the session (an `onUnmounted`, not a route guard); entering never resets it.
+- Clash and Keep both name are looked up on open and when the target changes (not live). After a failed import they are looked up again.
+- `PasteCodeCard` lets the field hold `2 * MAX_CODE_LENGTH` characters and hides its counter, so an oversized pasted code reaches `decodeCode` and shows "This code is too large to import."
+- Tests: `tests/unit/views/ImportView.test.ts` (importer spied with `vi.fn(actual)` so a test can swap in a deferred promise; real fake-indexeddb for repo-backed cases), `tests/unit/stores/importSession.test.ts`, `tests/unit/sharing/importOutcome.test.ts`, `tests/e2e/sharing.spec.ts` (J7 and the link journeys). J7 opens the link in `browser.newContext()` and attaches `startGuards` to that context itself, so the other device's console, CSP and origin are checked too.

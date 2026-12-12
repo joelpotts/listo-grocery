@@ -16,6 +16,8 @@ interface Props {
   title: string;
   /** Meta line under the title ("6 items · 1 in cart"). */
   meta?: string;
+  /** Small label above the title in the page ("Section" on an import preview). */
+  eyebrow?: string;
   /** Back as a link. */
   backTo?: RouteLocationRaw;
   /** Visible back text in the page ("Lists"); the accessible name is "Back" without it. */
@@ -37,6 +39,7 @@ interface Props {
 const {
   title,
   meta = undefined,
+  eyebrow = undefined,
   backTo = undefined,
   backLabel = undefined,
   showBack = false,
@@ -172,6 +175,8 @@ onBeforeUnmount(() => {
         <span v-else class="visually-hidden">{{ copy.back }}</span>
       </AppButton>
 
+      <p v-if="eyebrow" class="page-header__eyebrow">{{ eyebrow }}</p>
+
       <div class="page-header__row">
         <Teleport to="#app-bar-title" defer :disabled="!isInAppBar">
           <div
@@ -253,6 +258,12 @@ onBeforeUnmount(() => {
   margin-left: calc(-1 * var(--space-16));
 }
 
+.page-header__eyebrow {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font: var(--type-group-heading);
+}
+
 .page-header__row {
   display: flex;
   align-items: center;
@@ -260,7 +271,8 @@ onBeforeUnmount(() => {
   gap: var(--space-16);
 }
 
-.page-header--app-bar .page-header__row {
+.page-header--app-bar .page-header__row,
+.page-header--app-bar .page-header__eyebrow {
   display: none;
 }
 

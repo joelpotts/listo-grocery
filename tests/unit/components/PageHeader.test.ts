@@ -100,6 +100,15 @@ describe('PageHeader below 768 px', () => {
     wrapper.unmount();
   });
 
+  it('renders the eyebrow above the title in the page', async () => {
+    const wrapper = await mountHeader({ eyebrow: 'Section', inPage: true });
+
+    const eyebrow = wrapper.get('.page-header__eyebrow');
+    expect(eyebrow.text()).toBe('Section');
+    expect(eyebrow.element.nextElementSibling?.querySelector('h1')).not.toBeNull();
+    wrapper.unmount();
+  });
+
   it('registers Back with the store for backTo', async () => {
     const wrapper = await mountHeader({ backTo: '/' });
 
