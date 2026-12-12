@@ -79,8 +79,10 @@ onBeforeUnmount(() => {
 .app-shell__page {
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-height: 100%;
-  max-width: var(--page-max);
+  /* PLAN §8.1, D16: below 1024 px one column, content at most --content-max (border-box adds the padding). */
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
   margin: 0 auto;
   padding: var(--space-16) max(var(--gutter), env(safe-area-inset-right)) var(--space-24)
     max(var(--gutter), env(safe-area-inset-left));
@@ -96,6 +98,10 @@ onBeforeUnmount(() => {
 
 /* From 1024 px the primary action lives in the PageHeader (PLAN §7.1). */
 @media (min-width: 1024px) {
+  .app-shell__page {
+    max-width: var(--page-max);
+  }
+
   .app-shell__bottom-bar {
     display: none;
   }
