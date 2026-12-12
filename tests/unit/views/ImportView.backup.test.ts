@@ -10,7 +10,9 @@ import type { Backup } from '@/db/backup';
 import { resetClock } from '@/db/clock';
 import { copy } from '@/domain/copy';
 import { useImportSessionStore } from '@/stores/importSession';
+import * as maintenance from '@/db/maintenance';
 import { useToastStore } from '@/stores/toast';
+import { useUndoStore } from '@/stores/undo';
 import ImportView from '@/views/ImportView.vue';
 import backupV1 from '../../fixtures/backup-v1.json';
 import { mockViewport } from '../components/mockMatchMedia';
@@ -89,8 +91,8 @@ beforeEach(async () => {
   actionsTarget.id = 'app-bar-actions';
   document.body.append(titleTarget, actionsTarget);
   exportBackup.mockReset();
-  vi.mocked(backupModule.replaceAllData).mockClear();
-  vi.mocked(backupModule.mergeBackup).mockClear();
+  vi.mocked(backupModule.replaceAllData).mockReset();
+  vi.mocked(backupModule.mergeBackup).mockReset();
 });
 
 afterEach(() => {
@@ -229,7 +231,78 @@ describe('Replace all my data', () => {
   });
 });
 
+describe('Replace all my data, safety', () => {
+  it('drops a pending Undo before replacing', async () => {
+    exportBackup.mockResolvedValue('saved');
+    await mountPreview();
+    const toastId = useToastStore().show({ message: 'Deleted Dinner' });
+    useUndoStore().set({ toastId, snapshot: {} as never });
+
+    await click(copy.replaceAllMyData);
+    await click(copy.replaceConfirmButton);
+
+    await expectToast(copy.backupRestored);
+    expect(useUndoStore().pending).toBeNull();
+    expect((await readDataTables()).sections).toHaveLength(3);
+  });
+
+  it('shows the not-replaced toast and no dialog when counting the data rejects', async () => {
+    vi.spyOn(maintenance, 'countData').mockRejectedValue(new Error('read failed'));
+    await mountPreview();
+
+    await click(copy.replaceAllMyData);
+
+    await expectToast(copy.replaceNotDone);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it('puts focus back on Replace all my data after a cancelled export', async () => {
+    await seedLibrary({ Dinner: { Risotto: ['Rice'] } });
+    exportBackup.mockResolvedValue('cancelled');
+    await mountPreview();
+
+    await click(copy.replaceAllMyData);
+    await click(copy.replaceConfirmButton);
+
+    await expectToast(copy.replaceNotDone);
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(copy.replaceAllMyData)));
+  });
+
+  it('does not pull the user back to the lists when they left while it ran', async () => {
+    const pending = deferred<'replaced'>();
+    vi.mocked(backupModule.replaceAllData).mockReturnValue(pending.promise);
+    await mountPreview();
+    await click(copy.replaceAllMyData);
+    await click(copy.replaceConfirmButton);
+
+    const push = vi.spyOn(router, 'push');
+    wrapper?.unmount();
+    wrapper = undefined;
+    pending.resolve('replaced');
+    await flushPromises();
+
+    expect(push).not.toHaveBeenCalled();
+    expect(toastMessage()).toBe(copy.backupRestored);
+  });
+});
+
 describe('Merge', () => {
+  it('does not pull the user back to the lists when they left while it ran', async () => {
+    const pending = deferred<void>();
+    vi.mocked(backupModule.mergeBackup).mockReturnValue(pending.promise);
+    await mountPreview();
+    await click(copy.mergeBackupButton);
+
+    const push = vi.spyOn(router, 'push');
+    wrapper?.unmount();
+    wrapper = undefined;
+    pending.resolve();
+    await flushPromises();
+
+    expect(push).not.toHaveBeenCalled();
+    expect(toastMessage()).toBe(copy.backupMerged);
+  });
+
   it('merges, goes to the lists and shows the merged toast', async () => {
     await mountPreview();
 

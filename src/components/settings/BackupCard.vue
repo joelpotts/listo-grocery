@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
+import { onBeforeUnmount, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AppButton from '@/components/AppButton.vue';
@@ -14,6 +14,10 @@ const { exportBackup } = useBackupExport();
 const meta = useMeta(['lastBackupAt']);
 const router = useRouter();
 const { importFile } = useImportFile();
+let isMounted = true;
+onBeforeUnmount(() => {
+  isMounted = false;
+});
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput');
 
 function handleExport(): void {
@@ -31,7 +35,10 @@ async function handleFileChange(): Promise<void> {
   // Reset first, so choosing the same file again fires `change`.
   input.value = '';
   await importFile(file);
-  await router.push('/import');
+  // The user may have left while the file was read; don't pull them to the Import page.
+  if (isMounted) {
+    await router.push('/import');
+  }
 }
 </script>
 

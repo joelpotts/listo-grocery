@@ -57,18 +57,29 @@ test('Backup: export, then Replace all my data saves an automatic backup first',
   page,
 }, testInfo) => {
   const first = await exportTo(page, testInfo, 'first.json');
-  expect(first).toContain('first.json');
+  // Change the data, so Replace is not a no-op: it must remove this section again.
+  await seedDatabase(page, {
+    sections: [
+      {
+        id: 'sec-extra',
+        name: 'Garden',
+        order: 3,
+        createdAt: 1793534400000,
+        updatedAt: 1793534400000,
+      },
+    ],
+  });
 
   await importBackupFile(page, first);
   await expect(page.getByText(SUMMARY)).toBeVisible();
   await page.getByRole('button', { name: 'Replace all my data' }).click();
   await expect(page.getByRole('alertdialog')).toContainText(
-    'Your 3 sections and 2 lists will be deleted.',
+    'Your 4 sections and 2 lists will be deleted.',
   );
   const autoDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Replace', exact: true }).click();
-  const auto = await autoDownload;
-  await auto.saveAs(testInfo.outputPath('auto.json'));
+  const autoFile = await autoDownload;
+  await autoFile.saveAs(testInfo.outputPath('auto.json'));
   await expect(page.getByText('Backup restored')).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 
@@ -76,7 +87,10 @@ test('Backup: export, then Replace all my data saves an automatic backup first',
 
   const expected = readTables(first);
   expect(readTables(after)).toEqual(expected);
-  expect(readTables(testInfo.outputPath('auto.json'))).toEqual(expected);
+  expect(readTables(after).sections.map((section) => section.id)).not.toContain('sec-extra');
+  // The automatic backup holds the data as it was before Replace, the extra section included.
+  const auto = readTables(testInfo.outputPath('auto.json'));
+  expect(auto.sections.map((section) => section.id)).toContain('sec-extra');
 });
 
 test('Backup: the export is named for today', async ({ page }) => {

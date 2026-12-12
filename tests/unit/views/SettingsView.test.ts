@@ -295,6 +295,29 @@ describe('Settings Import backup', () => {
     );
   });
 
+  it('stays put when the user left Settings while the file was read', async () => {
+    await mountSettings();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (input === null) {
+      throw new Error('No file input');
+    }
+    let finishReading: (text: string) => void = () => undefined;
+    const file = new File(['x'], 'x.json', { type: 'application/json' });
+    Object.defineProperty(file, 'text', {
+      value: () => new Promise<string>((resolve) => (finishReading = resolve)),
+    });
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await router.push('/library');
+    await flushPromises();
+    const push = vi.spyOn(router, 'push');
+
+    finishReading('not json');
+    await flushPromises();
+
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it('opens the file picker from the Import backup button', async () => {
     await mountSettings();
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
