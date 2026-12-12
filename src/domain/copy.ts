@@ -87,6 +87,22 @@ export const copy = {
     }
     return `Delete ${name} and its ${parts.join(' and ')}?`;
   },
+  itemsHeading: 'Items',
+  subsectionsHeading: 'Subsections',
+  subsectionButton: 'Subsection',
+  addSubsection: 'Add subsection',
+  newSubsection: 'New subsection',
+  editSubsection: 'Edit subsection',
+  deleteSubsection: 'Delete subsection',
+  editItem: 'Edit item',
+  moveTo: 'Move to…',
+  addItemPlaceholder: 'Add item…',
+  addItemTo: (name: string): string => `Add item to ${name}`,
+  sectionEmpty: 'Add items here, or group them in subsections like a recipe.',
+  deleteSubsectionConfirm: (name: string, items: number): string =>
+    `Delete ${name} and its ${countOf(items, 'item')}?`,
+  subsectionSummary: (name: string, count: number): string => `${name} · ${copy.itemCount(count)}`,
+  movedToast: (item: string, target: string): string => `Moved ${item} to ${target}`,
 
   // --- Lists ---
   listMissing: 'This list no longer exists.',

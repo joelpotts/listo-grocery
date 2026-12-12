@@ -30,7 +30,6 @@ describe('placeholder views', () => {
     { path: '/lists/x/shop', title: 'Shopping' },
     { path: '/archive', title: 'Archive' },
     { path: '/library', title: 'Library' },
-    { path: '/library/x', title: 'Section' },
     { path: '/import', title: 'Import' },
     { path: '/settings', title: 'Settings' },
   ])('$path has the single heading "$title"', async ({ path, title }) => {
@@ -38,22 +37,6 @@ describe('placeholder views', () => {
 
     const headings = wrapper.findAll('h1');
     expect(headings.map((heading) => heading.text())).toEqual([title]);
-    wrapper.unmount();
-  });
-
-  it('shows the library and its section headers as h1 and h2 from 1024 px', async () => {
-    const wrapper = await mountApp('/library/x', 1280);
-
-    expect(wrapper.findAll('h1').map((heading) => heading.text())).toEqual(['Library']);
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Section']);
-    wrapper.unmount();
-  });
-
-  it('shows only the section as h1 below 1024 px', async () => {
-    const wrapper = await mountApp('/library/x', 800);
-
-    expect(wrapper.findAll('h1').map((heading) => heading.text())).toEqual(['Section']);
-    expect(wrapper.findAll('h2')).toHaveLength(0);
     wrapper.unmount();
   });
 

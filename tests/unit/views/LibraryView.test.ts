@@ -300,8 +300,10 @@ describe('LibraryView master-detail', () => {
 
     expect(document.querySelector('.sections-screen')).toBeNull();
     expect(document.querySelectorAll('.section-row')).toHaveLength(0);
-    expect(Array.from(document.querySelectorAll('h1')).map((el) => el.textContent?.trim())).toEqual(
-      ['Section'],
+    await vi.waitFor(() =>
+      expect(
+        Array.from(document.querySelectorAll('h1')).map((el) => el.textContent?.trim()),
+      ).toEqual(['Dinner']),
     );
   });
 
