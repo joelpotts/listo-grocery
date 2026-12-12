@@ -126,3 +126,6 @@ export const err = (code: AppErrorCode, message: string, field?: string): Result
 
 export type Theme = 'system' | 'light' | 'dark';
 export type ListView = 'grouped' | 'flat';
+
+/** What the user chose for an import (PLAN §9.6): `new` without a name clash, the others with one. */
+export type ImportChoice = 'new' | 'merge' | 'replace' | 'keepBoth';

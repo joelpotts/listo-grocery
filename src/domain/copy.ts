@@ -1,3 +1,5 @@
+import type { ImportChoice } from '@/domain/types';
+
 /** Every user-facing string (PLAN §13.3). Add new strings at the end of your area. */
 export const copy = {
   // --- Common ---
@@ -71,6 +73,26 @@ export const copy = {
   importNewerVersion:
     'This was shared from a newer version of Listo. Update the app and try again.',
   importTooLarge: 'This code is too large to import.',
+  importToast: (
+    kind: 'list' | 'section' | 'subsection',
+    choice: ImportChoice,
+    name: string,
+    sectionName?: string,
+  ): string => {
+    if (choice === 'merge') {
+      return `Merged into ${name}`;
+    }
+    if (choice === 'replace') {
+      return `Replaced ${name}`;
+    }
+    // PLAN §9.6, D13: `new` and `keepBoth` read the same; keepBoth's name already has its "(2)".
+    if (kind === 'list') {
+      return `Saved ${name}`;
+    }
+    return kind === 'section'
+      ? `Added ${name} to the library`
+      : `Added ${name} to ${sectionName ?? ''}`;
+  },
 
   // --- Backup ---
 
