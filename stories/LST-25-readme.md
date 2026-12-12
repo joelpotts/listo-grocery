@@ -52,6 +52,12 @@ Manual checks to add to the README checklist:
 - README Decisions has an LST-21 line on Zod `jitless: true` (CSP without `'unsafe-eval'`). Keep it, or describe it in the security section if you move it.
 - Settings › About shows the version (`__APP_VERSION__`) and the build date (`__BUILD_DATE__`, set in `vite.config.ts` and `vitest.config.ts`).
 
+### As built in LST-27 (read before starting)
+
+Manual checks to add to the README checklist:
+- Real phone (Android Chrome and iPhone Safari): Import → Scan with camera reads a Listo QR shown on another screen, the rear camera is used, and the camera light goes off after success, Cancel, and switching apps.
+- Desktop or Android Chrome: scanning works with the native `BarcodeDetector` (the E2E journey removes it because headless Chromium's hangs, so only a person checks this path).
+
 ## Acceptance criteria
 - [ ] The README has the 12 sections in the order above — manual check against this story
 - [ ] Every `- LST-NN:` line that was in the stub's Decisions section is still there, unchanged — `git diff` shows only additions around them

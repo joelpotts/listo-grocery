@@ -103,9 +103,18 @@ Prove the whole app meets PLAN §15 before release: every E2E journey passes on 
 - An empty list shows two "Add from library" buttons (header and empty state). The e2e helper `openPicker(page)` in `tests/e2e/helpers/lists.ts` taps the first one.
 - Nobody has watched shopping mode's tick animation or its reduced-motion behaviour in a real browser yet. Check both here.
 
+### As built in LST-18 to LST-28 (read before starting)
+
+- Journey 11 is `J11: a QR picture` in `tests/e2e/sharing.spec.ts`. It deletes `window.BarcodeDetector` before the page loads, because headless Chromium's `detect()` never answers; `qr-scanner` then uses its worker. Keep that; the native path is a manual check in LST-25.
+- `/import` calls `hasCamera()` on mount (`src/import/qrScanner.ts`), which loads the `qr-scanner` chunk (about 16 KB, precached) once per session; the 44 KB worker loads only when scanning. Both are outside the entry chunk. The library logs decode failures with `console.log` (not `console.error`, so the guard allows it).
+- `tests/e2e/contrast.spec.ts` (Desktop Chrome only) already checks button hover contrast with axe in light and dark. `tests/e2e/layout.spec.ts` (LST-29) already checks the 720 px column from 768 to 1023 px; reuse its approach in `responsive.spec.ts` rather than duplicating it.
+- Import backup is on Settings (LST-28): BackupCard's Import backup button opens a hidden file input; the preview is `src/components/import/BackupPreviewPage.vue`. `tests/e2e/backup.spec.ts` shows how to set the file.
+- `lighthouse` is not yet in `package.json` and there is no `lighthouse` script: add both (pin an exact version, as the other dev dependencies are).
+- **Known gap to fill, Journey 7, sources without matching sections:** a new test `J7: an imported list groups items under sections the recipient doesn't have` in `tests/e2e/sharing.spec.ts`. Share a list whose items come from "Dinner" › "Risotto" (build it with the helpers), capture the link with `captureCopiedText`/`copyShareLink`, then clear the data (Settings → Delete all data, or a fresh context watched by the guard), open the link, import as a new list, open it in Grouped view: the items show under a group headed "Dinner" (orphan group, PLAN D3) and Library still has no "Dinner" section (import never creates sections).
+
 ## Acceptance criteria
 - [ ] Journeys 1–12 pass on "Pixel 7", "iPhone 14" and "Desktop Chrome" with `--repeat-each=3` and `retries: 0`; only owner-declared skips, listed — `npm run test:e2e` summary in the report
-- [ ] `J9: data survives offline` (`offline.spec.ts`) and `J6: a duplicate of a ticked archived list is unticked` (`shopping.spec.ts`) exist and pass — E2E
+- [ ] `J9: data survives offline` (`offline.spec.ts`), `J6: a duplicate of a ticked archived list is unticked` (`shopping.spec.ts`) and `J7: an imported list groups items under sections the recipient doesn't have` (`sharing.spec.ts`) exist and pass — E2E
 - [ ] Every E2E spec imports `test` from `tests/e2e/fixtures.ts`; a deliberate `console.error` in a scratch test fails it (then removed) — manual check in the report
 - [ ] `tests/e2e/a11y.spec.ts` scans every row of the table in light and dark with no serious or critical violations — E2E
 - [ ] `npm run lighthouse` passes: Accessibility ≥ 95, Performance ≥ 90, Best Practices ≥ 95 on `/` and `/library`; `docs/lighthouse.md` holds the date and scores — measured numbers in the report
