@@ -147,6 +147,13 @@ export const copy = {
   removedToast: (name: string): string => `Removed ${name}`,
 
   // --- Shopping ---
+  editList: 'Edit list',
+  shopProgress: (ticked: number, total: number): string => `${ticked} of ${total}`,
+  inCartHeading: 'In cart',
+  everythingInCart: 'Everything is in the cart.',
+  finishArchive: 'Finish & archive',
+  notTickedConfirm: (count: number): string =>
+    `${count === 1 ? '1 item' : `${count} items`} not ticked. Archive anyway?`,
 
   // --- Archive ---
 

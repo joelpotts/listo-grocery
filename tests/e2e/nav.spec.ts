@@ -105,7 +105,10 @@ test.describe('navigation', () => {
     await page.goto('/lists/x/shop');
 
     await expectNoNavigation(page);
-    await expect(page.getByRole('main').getByRole('heading', { name: 'Shopping' })).toBeVisible();
+    // An unknown list shows MissingState (LST-15); the shopping screen itself is covered by J5.
+    await expect(
+      page.getByRole('main').getByRole('heading', { name: 'This list no longer exists.' }),
+    ).toBeVisible();
   });
 
   test('nav: an unknown path says so and leads to the lists', async ({ page }) => {

@@ -30,6 +30,9 @@ describe('copy', () => {
     ['subsectionCount(1)', copy.subsectionCount(1), '1 subsection'],
     ['subsectionCount(2)', copy.subsectionCount(2), '2 subsections'],
     ['inCart(3)', copy.inCart(3), '3 in cart'],
+    ['shopProgress', copy.shopProgress(1, 6), '1 of 6'],
+    ['notTickedConfirm(3)', copy.notTickedConfirm(3), '3 items not ticked. Archive anyway?'],
+    ['notTickedConfirm(1)', copy.notTickedConfirm(1), '1 item not ticked. Archive anyway?'],
     ['deletedToast', copy.deletedToast('Dinner'), 'Deleted Dinner'],
     [
       'duplicateSection',

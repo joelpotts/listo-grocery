@@ -91,6 +91,9 @@ A tick or edit made in another tab (or from build mode in another window) update
 - `src/composables/useListView.ts`: `useListView()` returns `{ listView, setListView }`, live from `meta.listView`, default `'grouped'`. Shopping mode reads the same setting; don't add a second one.
 - `src/composables/useListData.ts` (list, items, sections, live; ignores a stale list id) and `src/components/lists/ListItems.vue` (grouped and flat rendering in build mode) are there to reuse or follow.
 
+### As built in LST-15
+- Components are `shopping/ShopRow`, `ShopList` and `ShopFinish` (no `ShopProgress`: the progress text and bar are in the view). The "In cart" heading is `copy.inCartHeading`, because `copy.inCart(count)` ("3 in cart", list meta) already exists; "Archive" in the dialog is `copy.menuArchive`. Finish & archive reuses `useListBuildActions().archive`.
+
 ## Acceptance criteria
 - [ ] An archived list and an empty active list both redirect to `/lists/:id`; an unknown id shows "This list no longer exists." — component tests `tests/unit/views/ListShopView.test.ts`
 - [ ] No Menu button and no navbar on this route at 360x640, 800x900 and 1280x820 — component test plus `run-app` screenshots
