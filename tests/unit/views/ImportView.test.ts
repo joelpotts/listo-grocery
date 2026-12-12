@@ -28,6 +28,11 @@ import { readDataTables, resetDb } from '../helpers/db';
 import { mockViewport } from '../components/mockMatchMedia';
 
 vi.mock('@/pwa', () => ({ checkForUpdate: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/import/qrScanner', () => ({
+  hasCamera: vi.fn(() => Promise.resolve(true)),
+  scanImage: vi.fn(),
+  createScanner: vi.fn(),
+}));
 vi.mock('@/sharing/importer', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/sharing/importer')>();
   return {
@@ -114,7 +119,7 @@ function fileOf(size: number, text: () => Promise<string>): File {
 }
 
 async function chooseFile(file: File): Promise<void> {
-  const input = document.body.querySelector('input[type="file"]');
+  const input = document.body.querySelector('input[accept=".json,application/json"]');
   if (!(input instanceof HTMLInputElement)) {
     throw new Error('No file input');
   }

@@ -241,6 +241,8 @@ export const copy = {
     unreadable: "This code couldn't be read. Ask for a new one.",
     newer_version: 'This was shared from a newer version of Listo. Update the app and try again.',
     too_large: 'This code is too large to import.',
+    notListoQr: "This QR code isn't a Listo code.",
+    noQrFound: 'No QR code found in this picture.',
   },
   importTypeLabel: {
     list: 'List',
@@ -275,6 +277,10 @@ export const copy = {
   importKeepBothText: (kind: 'list' | 'section' | 'subsection', name: string): string =>
     `Add this one as a new ${kind}, "${name}".`,
   importItemQuantity: (quantity: number): string => `\u00d7${quantity}`,
+  importScan: 'Scan with camera',
+  importUploadImage: 'Upload a QR image',
+  importCameraUnavailable:
+    "Can't use the camera. Upload a picture of the code or paste the code instead.",
 
   // --- Backup ---
   backupSaved: 'Backup saved',

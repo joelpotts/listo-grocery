@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 
 import lzString from 'lz-string';
+import QRCode from 'qrcode';
 
 /** A share code for an envelope, built the way the encoder does (lz-string is CommonJS, so a default import). */
 const codeFor = (envelope: object): string =>
@@ -188,5 +189,66 @@ test.describe('sharing', () => {
 
     await expect(page.getByRole('textbox', { name: 'Paste code' })).toBeVisible();
     await expect(page).toHaveURL(/\/import$/);
+  });
+
+  test.describe('J11: a QR picture', () => {
+    // A 1 x 1 pixel PNG with no QR code in it.
+    const blankPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+
+    // Headless Chromium has a BarcodeDetector whose detect() never answers (checked on macOS), so
+    // every project takes the worker path, the one WebKit always uses.
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        Reflect.deleteProperty(window, 'BarcodeDetector');
+      });
+    });
+
+    async function uploadImage(
+      page: Page,
+      file: { name: string; mimeType: string; buffer: Buffer },
+    ): Promise<void> {
+      await page.goto('/import');
+      await page.locator('input[accept="image/*"]').setInputFiles(file);
+    }
+
+    const qrPicture = async (text: string): Promise<Buffer> =>
+      QRCode.toBuffer(text, { errorCorrectionLevel: 'M', margin: 4, scale: 6 });
+
+    test('a picture of a share link shows the preview', async ({ page }) => {
+      const buffer = await qrPicture(`https://listo.example/import#${listCode}`);
+
+      await uploadImage(page, { name: 'code.png', mimeType: 'image/png', buffer });
+
+      await expect(page.getByRole('heading', { name: 'Shopping 9 Dec', level: 1 })).toBeVisible();
+      await expect(page.getByText('List', { exact: true }).first()).toBeVisible();
+      await expect(page.getByText(/1 item/).first()).toBeVisible();
+    });
+
+    test('a QR of "hello" is not a Listo code', async ({ page }) => {
+      const buffer = await qrPicture('hello');
+
+      await uploadImage(page, { name: 'hello.png', mimeType: 'image/png', buffer });
+
+      await expect(page.getByRole('alert')).toHaveText("This QR code isn't a Listo code.");
+    });
+
+    test('a picture without a QR code says none was found', async ({ page }) => {
+      await uploadImage(page, { name: 'blank.png', mimeType: 'image/png', buffer: blankPng });
+
+      await expect(page.getByRole('alert')).toHaveText('No QR code found in this picture.');
+    });
+
+    test('a file of random bytes named x.png says none was found', async ({ page }) => {
+      const buffer = Buffer.from(
+        Array.from({ length: 300 }, (_unused, index) => (index * 37) % 256),
+      );
+
+      await uploadImage(page, { name: 'x.png', mimeType: 'image/png', buffer });
+
+      await expect(page.getByRole('alert')).toHaveText('No QR code found in this picture.');
+    });
   });
 });
