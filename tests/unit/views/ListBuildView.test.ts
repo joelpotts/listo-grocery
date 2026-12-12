@@ -44,7 +44,7 @@ async function openBuild(id: string, widthPx = PHONE_WIDTH_PX): Promise<Wrapper>
 async function mountBuild(id: string, widthPx = PHONE_WIDTH_PX): Promise<Wrapper> {
   const mounted = await openBuild(id, widthPx);
   await vi.waitFor(() =>
-    expect(document.querySelector('.list-build')?.childElementCount).toBeGreaterThan(0),
+    expect(document.querySelector('.list-build__list')?.childElementCount).toBeGreaterThan(0),
   );
   await flushPromises();
   return mounted;
@@ -159,7 +159,7 @@ describe('ListBuildView states', () => {
 
     await openBuild(list.id);
 
-    expect(document.querySelector('.list-build')?.childElementCount).toBe(0);
+    expect(document.querySelector('.list-build__list')?.childElementCount).toBe(0);
     expect(document.querySelector('main h1')).toBeNull();
     expect(document.querySelector('main [class*="empty-state"]')).toBeNull();
   });
@@ -188,13 +188,15 @@ describe('ListBuildView states', () => {
     expect(document.querySelector('.page-header__title-text--editable')).toBeNull();
   });
 
-  it('shows the sentence, no button and a disabled Start shopping for an empty list', async () => {
+  it('shows the sentence, its Add from library button and a disabled Start shopping for an empty list', async () => {
     const { list } = await seedList('Party', []);
 
     await mountBuild(list.id);
 
     expect(document.querySelector('.empty-state__message')?.textContent).toBe(copy.listBuildEmpty);
-    expect(document.querySelector('.empty-state button, .empty-state a')).toBeNull();
+    expect(document.querySelector('.empty-state button')?.textContent.trim()).toBe(
+      copy.addFromLibrary,
+    );
     expect(document.querySelector('main [role="radiogroup"]')).toBeNull();
     expect(buttonNamed(copy.startShopping)?.disabled).toBe(true);
   });

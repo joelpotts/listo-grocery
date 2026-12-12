@@ -105,4 +105,28 @@ describe('copy', () => {
   ])('importToast(%s, %s)', (kind, choice, name, sectionName, expected) => {
     expect(copy.importToast(kind, choice, name, sectionName)).toBe(expected);
   });
+
+  it.each([
+    [
+      { added: 4, merged: 2, subsectionName: 'Risotto' },
+      'Added 4 from Risotto · 2 already on the list',
+    ],
+    [{ added: 4, merged: 0, subsectionName: 'Risotto' }, 'Added 4 from Risotto'],
+    [{ added: 1, merged: 0, subsectionName: 'Risotto' }, 'Added 1 from Risotto'],
+    [
+      { added: 0, merged: 6, subsectionName: 'Risotto' },
+      'All 6 from Risotto are already on the list',
+    ],
+    [{ added: 0, merged: 1, subsectionName: 'Risotto' }, '1 from Risotto is already on the list'],
+  ])('subsectionAddedToast(%j)', (result, expected) => {
+    expect(copy.subsectionAddedToast(result)).toBe(expected);
+  });
+
+  it('words the picker labels', () => {
+    expect(copy.addItemLabel('Rice')).toBe('Add Rice');
+    expect(copy.addSubsectionLabel('Risotto')).toBe('Add Risotto');
+    expect(copy.onListMark(2)).toBe('✓ ×2');
+    expect(copy.onListLabel(2)).toBe('On the list, quantity 2');
+    expect(copy.noLibraryMatch('xyz')).toBe('Nothing in your library matches "xyz".');
+  });
 });
