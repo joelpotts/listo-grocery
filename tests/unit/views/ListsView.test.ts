@@ -181,14 +181,16 @@ describe('ListsView empty state', () => {
 });
 
 describe('ListsView New list', () => {
-  it('creates "Shopping 9 Dec" then "Shopping 9 Dec (2)" and opens each with editName', async () => {
+  it('creates "Shopping 9 Dec" then "Shopping 9 Dec (2)" and opens each with the name field open', async () => {
     fixedClock(NOON_9_DEC_2026);
     await mountLists();
 
     buttonNamed(copy.newList)?.click();
     await vi.waitFor(() => expect(router.currentRoute.value.path).toMatch(/^\/lists\/.+/));
     const firstId = router.currentRoute.value.params.id;
-    await vi.waitFor(() => expect(history.state).toMatchObject({ editName: true }));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.page-header__edit input')).not.toBeNull(),
+    );
 
     await router.push('/');
     await vi.waitFor(() => expect(buttonNamed(copy.newList)).toBeDefined());
@@ -198,7 +200,9 @@ describe('ListsView New list', () => {
       expect(id).toBeTypeOf('string');
       expect(id).not.toBe(firstId);
     });
-    await vi.waitFor(() => expect(history.state).toMatchObject({ editName: true }));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.page-header__edit input')).not.toBeNull(),
+    );
 
     const names = (await getActiveLists()).map((list) => list.name);
     expect(names).toEqual(['Shopping 9 Dec', 'Shopping 9 Dec (2)']);
@@ -206,7 +210,7 @@ describe('ListsView New list', () => {
 });
 
 describe('ListsView menu', () => {
-  it('Duplicate shows the toast and opens the copy with editName', async () => {
+  it('Duplicate shows the toast and opens the copy with the name field open', async () => {
     fixedClock(NOON_9_DEC_2026);
     await seedList('Shopping 9 Dec', [{ name: 'Rice' }]);
     await mountLists();
@@ -215,7 +219,9 @@ describe('ListsView menu', () => {
 
     await vi.waitFor(() => expect(router.currentRoute.value.path).toMatch(/^\/lists\/.+/));
     expect(toastText()).toBe(copy.duplicatedToast('Shopping 9 Dec'));
-    await vi.waitFor(() => expect(history.state).toMatchObject({ editName: true }));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.page-header__edit input')).not.toBeNull(),
+    );
     expect(await getActiveLists()).toHaveLength(2);
   });
 

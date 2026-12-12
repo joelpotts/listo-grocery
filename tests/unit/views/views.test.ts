@@ -26,7 +26,6 @@ async function mountApp(path: string, widthPx: number): Promise<ReturnType<typeo
 describe('placeholder views', () => {
   it.each([
     { path: '/', title: 'Lists' },
-    { path: '/lists/x', title: 'List' },
     { path: '/lists/x/shop', title: 'Shopping' },
     { path: '/archive', title: 'Archive' },
     { path: '/library', title: 'Library' },

@@ -82,6 +82,13 @@ describe('PageHeader below 768 px', () => {
     wrapper.unmount();
   });
 
+  it('marks the teleported title group so the app bar title style still applies', async () => {
+    const wrapper = await mountHeader();
+
+    expect(titleTarget.querySelector('.page-header__title-group--app-bar h1')).not.toBeNull();
+    wrapper.unmount();
+  });
+
   it('renders the meta line and aside in the page', async () => {
     const wrapper = await mountHeader(
       { meta: '6 items · 1 in cart' },
@@ -140,6 +147,7 @@ describe('PageHeader from 768 px', () => {
     expect(wrapper.get('h1').text()).toBe('Dinner');
     expect(wrapper.get('a').text()).toBe('Lists');
     expect(titleTarget.children).toHaveLength(0);
+    expect(wrapper.find('.page-header__title-group--app-bar').exists()).toBe(false);
     wrapper.unmount();
   });
 
