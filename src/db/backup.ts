@@ -2,7 +2,7 @@ import Dexie from 'dexie';
 
 import type { Backup, BackupData } from '@/domain/backupFormat';
 import { now } from '@/db/clock';
-import { noteFirstData } from '@/db/firstData';
+import { recordFirstDataAt, requestPersistenceOnce } from '@/db/firstData';
 import { newSection, nextOrder } from '@/db/importPlan';
 import { mergeListItemsInto, mergeSectionInto } from '@/db/importRepo';
 import type { ListItemInput } from '@/db/importRepo';
@@ -99,9 +99,13 @@ export async function replaceAllData(
     await db.items.bulkAdd(b.data.items);
     await db.lists.bulkAdd(b.data.lists);
     await db.listItems.bulkAdd(b.data.listItems);
+    // PLAN §10.4 step 3: firstDataAt is set in the same transaction as the data.
+    if (hasRecords(b.data)) {
+      await recordFirstDataAt();
+    }
   });
   if (hasRecords(b.data)) {
-    await noteFirstData();
+    await requestPersistenceOnce();
   }
   return 'replaced';
 }
@@ -214,7 +218,7 @@ function runInOrder(steps: readonly (() => Promise<number>)[]): Promise<number> 
   );
 }
 
-/** Merges every section and list of the backup, in file order; returns the records created. */
+/** Merges every section and list of the backup, in file order, and sets `firstDataAt` if it added any; returns the records created. */
 function mergeAll(data: BackupData): Promise<number> {
   const sectionSteps = data.sections.map(
     (section) => () => mergeOneSection(toSharedSection(section, data)),
@@ -225,7 +229,13 @@ function mergeAll(data: BackupData): Promise<number> {
       ? () => mergeActiveList(list, items)
       : () => mergeArchivedList(list, items);
   });
-  return runInOrder([...sectionSteps, ...listSteps]);
+  // firstDataAt is set in the merge's own transaction; `then` on the Dexie promise stays in it.
+  return runInOrder([...sectionSteps, ...listSteps]).then(async (created) => {
+    if (created > 0) {
+      await recordFirstDataAt();
+    }
+    return created;
+  });
 }
 
 /**
@@ -237,6 +247,6 @@ function mergeAll(data: BackupData): Promise<number> {
 export async function mergeBackup(b: Backup): Promise<void> {
   const created = await db.transaction('rw', ALL_TABLES, () => mergeAll(b.data));
   if (created > 0) {
-    await noteFirstData();
+    await requestPersistenceOnce();
   }
 }

@@ -768,6 +768,19 @@ describe('replaceAllData', () => {
     expect(await getMeta('firstDataAt')).toBeUndefined();
   });
 
+  it('rolls the data back when the firstDataAt write fails (PLAN §10.4 step 3)', async () => {
+    await seedList('Picnic', [{ name: 'Bread' }]);
+    const before = await readDataTables();
+    const metaBefore = await readMeta();
+    vi.spyOn(db.meta, 'put').mockRejectedValueOnce(new Error('boom'));
+
+    await expect(replaceAllData(fixture(), () => Promise.resolve('saved'))).rejects.toThrow('boom');
+
+    expect(await readDataTables()).toEqual(before);
+    expect(await readMeta()).toEqual(metaBefore);
+    expect(await getMeta('firstDataAt')).toBeUndefined();
+  });
+
   it('rejects and leaves all six tables unchanged when a write in the transaction fails', async () => {
     await seedLibrary({ Dinner: { Risotto: ['Rice'] } });
     await seedList('Picnic', [{ name: 'Bread' }]);
@@ -954,6 +967,36 @@ describe('mergeBackup', () => {
     expect(added).toEqual([{ ...milk, id: expect.any(String) }, backup.data.listItems[3]]);
     expect(added[0]?.id).not.toBe(items[0]!.id);
     expect(list.id).not.toBe('list-dec-2');
+  });
+
+  it('rolls the merge back when the firstDataAt write fails', async () => {
+    await seedList('Shopping 9 Dec', [{ name: 'Rice' }]);
+    const before = await readDataTables();
+    vi.spyOn(db.meta, 'put').mockRejectedValueOnce(new Error('boom'));
+
+    await expect(mergeBackup(fixture())).rejects.toThrow('boom');
+
+    expect(await readDataTables()).toEqual(before);
+    expect(await readMeta()).toEqual([]);
+  });
+
+  it('sets firstDataAt to the clock time when it merges into an empty database', async () => {
+    clock.advance(LATER);
+
+    await mergeBackup(fixture());
+
+    expect(await getMeta('firstDataAt')).toBe(START + LATER);
+  });
+
+  it("doesn't set firstDataAt when the merge adds nothing", async () => {
+    const empty: Backup = {
+      ...fixture(),
+      data: { sections: [], subsections: [], items: [], lists: [], listItems: [] },
+    };
+
+    await mergeBackup(empty);
+
+    expect(await getMeta('firstDataAt')).toBeUndefined();
   });
 
   it('rejects and leaves all six tables unchanged when a write in the transaction fails', async () => {
