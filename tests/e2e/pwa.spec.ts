@@ -80,6 +80,8 @@ test('J10: the service worker precaches the app shell and icons', async ({
   }
 });
 
+// D17: the placeholder icon has no mark, so this only checks nothing white leaks outside the safe zone.
+// When the owner's logo lands (LST-30), add back `expect(result.whiteCount).toBeGreaterThan(0)` if the mark is white.
 test('J10: the maskable icon keeps its mark inside the safe zone', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'Desktop Chrome', 'One browser is enough for pixel checks');
   await page.goto('/');
@@ -105,6 +107,5 @@ test('J10: the maskable icon keeps its mark inside the safe zone', async ({ page
     }
     return { whiteCount, farthestPx };
   });
-  expect(result.whiteCount).toBeGreaterThan(0);
   expect(result.farthestPx).toBeLessThanOrEqual(204.8);
 });
