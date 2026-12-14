@@ -2,6 +2,44 @@
 
 Listo is an offline-first Progressive Web App for building shopping lists from reusable, pre-made sections. It has no accounts and no backend: all data lives on the device in IndexedDB, and lists move between people as QR codes, links or text codes. Listo keeps the items you buy every few weeks in a library, so they come to mind while you build a list.
 
+## Motives & Goals
+
+> **TL;DR:** This is a small follow-up to [Diamond Accords](https://github.com/joelpotts/diamond-accords) and [Balloons](https://github.com/joelpotts/balloon-puzzle), where I keep experimenting with AI in a development workflow. The goal was simple: take the workflow from Balloons and reuse it here. Along the way I tested turning my skills into reusable blueprints, designing the UX before building anything, and planning the product together with Claude so that it would make fewer decisions without me.
+
+Continuing my experiments with integrating AI into a development workflow, the goal of this small project was simple: take the workflow I used in my last project, [Balloons](https://github.com/joelpotts/balloon-puzzle), and reuse it here.
+
+### What I tested
+
+**Turning skills into blueprints.** By the end of Balloons I had a few skills that were very useful and had evolved over the span of the project, but they were very project specific. The first thing I did here was turn those skills into blueprints ([`docs/skill-blueprints/`](docs/skill-blueprints/README.md)). After making the plan for this project, I had Claude take the blueprints and tailor them into skills for this project.
+
+**Designing the UX up front.** In Balloons I wrote that I wanted to design the UX earlier. Before, I let Claude design it as it went, then redesigned it and implemented the new design. This time, once Claude had made the implementation plan, I had it create a design specification and decide everything it would need in the UX beforehand. This sped things up and meant I didn't have to spend time and tokens redoing or undoing work that had already been done.
+
+**Planning the product together.** I also added a small step before the implementation plan: a much more collaborative session with Claude, which resulted in the [`Product & Technical Specification`](<Listo — Product & Technical Specification.md>). It was a back and forth of me describing the end product and my implementation ideas, followed by Claude questioning me on specific details, features or doubts it had. The objective was to involve myself more in Claude's decision making, which I hoped would reduce the number of hidden features it injected into the project.
+
+### How the planning step went
+
+From the specification, Claude made the implementation plan, split it into stories, and together we implemented the whole project. Once it was done, I came across a feature I didn't remember asking for or discussing: duplicating an archived list as a starting point for a new list. I realized I could ask Claude where that feature came from and at what point it was added to the project. Claude had the receipts: while I didn't ask for it, it did suggest the feature to me and I approved it. And not with a throwaway one-line "approved": I commented on its suggestion and added to it. So it seems I simply forgot that I approved this feature.
+
+I suspect that because I am much less involved in actually writing the technical document, and in some cases I am passively approving Claude's ideas instead of coming up with original ideas of my own, those decisions don't sink in and I am less likely to remember them. I have seen some studies showing that people who use an LLM to perform a task experience much less cognitive load, and that this seems to continue when they repeat the task without the LLM ([MIT Media Lab](https://www.media.mit.edu/publications/your-brain-on-chatgpt/), [The New York Times](https://www.nytimes.com/2026/08/17/us/student-writing-essays-ai.html)). This could be the same issue: because I am not actively involved and thinking proactively, the knowledge and decisions aren't retained.
+
+After that, I had Claude audit our conversations and find any broad features or decisions it made that I was not involved in at all. It only found a few small things: adding a light and dark theme, how to handle naming conflicts, and decisions about deleting and clearing data. Despite these features I didn't ask for, I still think adding this step helped a lot and got me more involved in planning the product.
+
+### Outcome
+
+Together with Claude, I completed all 29 stories, built over two days. Claude recommended Sonnet for 25 of them, Opus for only 3 (the merge rules, the importer and the backup module, the places where a bug could lose someone's data) and Haiku for 1, the story that wrote this README.
+
+The result is an app I wanted to use myself: a library of sections and subsections holding the items I buy regularly, which I build shopping lists from, a shopping mode for ticking items off in the store, and an archive of past lists. Lists and sections can be shared as a QR code, a link or a text code, and imported by scanning the code with the camera. All data stays on the device, with no backend and no accounts, so backups are a file you export and import. The app can be installed and used offline, and it scores 100 in Lighthouse for performance, accessibility and best practices.
+
+### What I still want to improve
+
+**Make decisions, not approvals.** Part of the appeal of using an LLM is that you can offload this mental work to it. But I think it is worth exploring other ways of using one that make me think proactively and actively make decisions, instead of passively approving the suggestions it makes. A workflow like that would probably be slower, but it would also give me more agency in the planning phase.
+
+Another option would be to be as strict as possible about Claude using only my own ideas: build the project from those alone, and let myself discover new features organically as I test and use the app. After all, it should be straightforward for Claude to add those features after the fact. It would probably take longer to end up with exactly the app I want, but I would have as much agency as possible in deciding which features go into it.
+
+### Closing thoughts
+
+So overall, adding the planning step did what I intended: Claude made fewer feature decisions without my input. But it had a side effect: I didn't retain that information, and I was still (pleasantly) surprised by some features.
+
 ## Setup
 
 Use Node 24 (see `.nvmrc`).
